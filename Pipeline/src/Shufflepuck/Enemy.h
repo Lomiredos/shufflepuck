@@ -23,10 +23,10 @@ public:
 
 
 	template<typename T>
-	void setPostGlobal(T);
+	void setPostGlobal();
 
 	template<typename T>
-	void addFSM(T);
+	void addFSM();
 
 protected:
 	cpu_entity* m_pEntity;

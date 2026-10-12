@@ -24,12 +24,12 @@ void Enemy::Create(cpu_mesh* _pMesh, cpu_texture* _pTexture)
 }
 
 template<typename T>
-void Enemy::setPostGlobal(T) {
+void Enemy::setPostGlobal() {
 	m_pFSM->SetPostGlobal<T>();
 }
 
 template<typename T>
-void Enemy::addFSM(T) {
+void Enemy::addFSM() {
 	m_pFSM->Add<T>();
 }
 
