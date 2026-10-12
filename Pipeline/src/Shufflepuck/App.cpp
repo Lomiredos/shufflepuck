@@ -28,9 +28,12 @@ void App::OnStart()
 	//XMFLOAT2 bl = { 0.0f, 1.0f };					// bottom-left
 
 	//Table
-	m_meshTable.CreateCube(0.5f, CPU_RED);
+	m_cubeMeshR.CreateCube(0.5f, CPU_RED);
+	m_cubeMeshB.CreateCube(0.5f, CPU_BLUE);
+	m_cylinderMesh.CreateCylinder(0.1f, 0.5f, 32);
+
 	m_pTable = cpuEngine.CreateEntity();
-	m_pTable->pMesh = &m_meshTable;
+	m_pTable->pMesh = &m_cubeMeshR;
 	m_pTable->pMaterial = &m_materialTable;
 
 	m_pTable->transform.pos.x = 0.0f;
@@ -38,18 +41,16 @@ void App::OnStart()
 	m_pTable->transform.pos.z = 0.0f;
 
 	//Rebords
-	m_meshPledges1.CreateCube(0.5f, CPU_BLUE);
 	m_pPledges1 = cpuEngine.CreateEntity();
-	m_pPledges1->pMesh = &m_meshPledges1;
+	m_pPledges1->pMesh = &m_cubeMeshB;
 	m_pPledges1->pMaterial = &m_materialPledges;
 
 	m_pPledges1->transform.pos.x = 2.0f;
 	m_pPledges1->transform.pos.y = 0.0f;
 	m_pPledges1->transform.pos.z = 0.0f;
 
-	m_meshPledges2.CreateCube(0.5f, CPU_BLUE);
 	m_pPledges2 = cpuEngine.CreateEntity();
-	m_pPledges2->pMesh = &m_meshPledges2;
+	m_pPledges2->pMesh = &m_cubeMeshB;
 	m_pPledges2->pMaterial = &m_materialPledges;
 
 	m_pPledges2->transform.pos.x = -2.0f;
@@ -70,11 +71,16 @@ void App::OnStart()
 	m_pPledges2->transform.sca.y = 2.0f;
 	m_pPledges2->transform.sca.z = 5.0f;
 
+
+	m_shuffle = cpuEngine.CreateEntity();
+	m_shuffle->pMesh = &m_cylinderMesh;
+	m_shuffle->transform.pos.y = 0.8f;
+
 	//Camera
 
 	cpuEngine.GetCamera()->transform.pos.x = 0.0f;
-	cpuEngine.GetCamera()->transform.pos.y = 4.2f;
-	cpuEngine.GetCamera()->transform.pos.z = -5.0f;
+	cpuEngine.GetCamera()->transform.pos.y = 6.2f;
+	cpuEngine.GetCamera()->transform.pos.z = -7.0f;
 
 	cpuEngine.GetCamera()->transform.LookAt(0.0f, 0.0f, 0.0f);
 
@@ -83,6 +89,21 @@ void App::OnStart()
 void App::OnUpdate()
 {
 	float dt = cpuTime.delta;
+
+	XMFLOAT2 mousePos;
+	cpuEngine.GetCursor(mousePos);
+
+	XMFLOAT2 deltaMousePos;
+	XMStoreFloat2(&deltaMousePos, XMLoadFloat2(&m_lastMousePos) - XMLoadFloat2(&mousePos));
+	
+
+
+	XMFLOAT2 zz(0, 0);
+	cpuEngine.SetCursor(zz);
+
+	m_shuffle->transform.pos.x += deltaMousePos.x;
+	m_shuffle->transform.pos.z += deltaMousePos.y;
+
 }
 
 void App::OnExit()

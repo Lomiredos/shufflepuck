@@ -1,5 +1,8 @@
 #pragma once
 
+
+
+using shuffle = cpu_entity;
 class App
 {
 public:
@@ -18,6 +21,10 @@ public:
 private:
     inline static App* s_pApp = nullptr;
 
+
+	XMFLOAT2 m_lastMousePos = { 0, 0 };
+	shuffle* m_shuffle;
+
 	cpu_font m_font;
 
 	cpu_texture m_textureTable;
@@ -27,9 +34,9 @@ private:
 	cpu_entity* m_pPledges1 = nullptr;
 	cpu_entity* m_pPledges2 = nullptr;
 
-	cpu_mesh m_meshTable;
-	cpu_mesh m_meshPledges1;
-	cpu_mesh m_meshPledges2;
+	cpu_mesh m_cylinderMesh;
+	cpu_mesh m_cubeMeshR;
+	cpu_mesh m_cubeMeshB;
 
 	cpu_material m_materialTable;
 	cpu_material m_materialPledges;
