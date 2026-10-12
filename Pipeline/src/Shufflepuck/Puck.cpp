@@ -3,12 +3,12 @@
 
 int Puck::getPosX() const
 {
-	return entity->entity->transform.pos.x;
+	return entity->transform.pos.x;
 }
 
 int Puck::getPosZ() const
 {
-	return entity->entity->transform.pos.z;
+	return entity->transform.pos.z;
 }
 
 float Puck::getRatioX()
@@ -23,7 +23,7 @@ float Puck::getRatioZ()
 
 XMFLOAT2 Puck::getVelocity() const
 {
-	return entity->Velocity;
+	return Velocity;
 }
 
 

@@ -2,13 +2,9 @@
 
 struct cpu_entity;
 
-struct myEntity {
+struct Puck {
     cpu_entity* entity;
     XMFLOAT2 Velocity;
-};
-
-struct Puck {
-    myEntity* entity;
 
     int getPosX() const;
     int getPosZ() const;

@@ -55,6 +55,17 @@ void App::OnStart()
 	m_pPledges2->transform.pos.x = -2.0f;
 	m_pPledges2->transform.pos.y = 0.0f;
 	m_pPledges2->transform.pos.z = 0.0f;
+
+	//Puck
+	m_meshPuck.CreateCylinder(0.5f, 0.5f, 30);
+	m_pPuck.entity = cpuEngine.CreateEntity();
+	m_pPuck.entity->pMesh = &m_meshPuck;
+	m_pPuck.entity->pMaterial = &m_materialPuck;
+
+	m_pPuck.entity->transform.pos.x = 0.0f;
+	m_pPuck.entity->transform.pos.y = 0.25f;
+	m_pPuck.entity->transform.pos.z = 0.0f;
+
 	
 	//Scale Table
 	m_pTable->transform.sca.x = 3.0f;
@@ -69,6 +80,12 @@ void App::OnStart()
 	m_pPledges2->transform.sca.x = 1.0f;
 	m_pPledges2->transform.sca.y = 2.0f;
 	m_pPledges2->transform.sca.z = 5.0f;
+
+	//Scale Puck
+
+	m_pPuck.entity->transform.sca.x = 0.5f;
+	m_pPuck.entity->transform.sca.y = 1.0f;
+	m_pPuck.entity->transform.sca.z = 0.5f;
 
 	//Camera
 
