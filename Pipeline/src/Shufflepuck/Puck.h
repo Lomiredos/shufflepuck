@@ -3,12 +3,14 @@
 struct cpu_entity;
 
 struct myEntity {
-    cpu_entity* entity;
-    XMFLOAT2 Velocity;
+    cpu_entity* entity = nullptr;
+    XMFLOAT2 velocity = { 0, 0 };
 };
 
-struct Puck {
-    myEntity* entity;
+struct Puck : public myEntity {
+    
+
+    float speed = 1.f;
 
     int getPosX() const;
     int getPosZ() const;
@@ -17,4 +19,7 @@ struct Puck {
     float getRatioX(); // 0 = Left, 1 = Right
 
     XMFLOAT2 getVelocity() const;
+
+    void update(const XMFLOAT2& _min, const XMFLOAT2& _max);
+
 };

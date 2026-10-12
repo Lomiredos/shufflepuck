@@ -1,8 +1,10 @@
 #pragma once
 
+#include "Puck.h"
 
 
 using shuffle = cpu_entity;
+
 class App
 {
 public:
@@ -26,7 +28,7 @@ private:
 	shuffle* m_shuffle;
 
 	cpu_font m_font;
-
+	Puck m_puck;
 
 	cpu_texture* m_pemptyTexMex = nullptr;
 	cpu_texture m_textureTable;
@@ -36,7 +38,8 @@ private:
 	cpu_entity* m_pPledges1 = nullptr;
 	cpu_entity* m_pPledges2 = nullptr;
 
-	cpu_mesh m_cylinderMesh;
+	cpu_mesh m_cylinderMeshW;
+	cpu_mesh m_cylinderMeshG;
 	cpu_mesh m_cubeMeshR;
 	cpu_mesh m_cubeMeshB;
 
