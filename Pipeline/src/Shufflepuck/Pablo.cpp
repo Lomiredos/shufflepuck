@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Pablo.h"
 
-constexpr auto AN_OBJECTIVE_VALUE = 0.5f;;
+constexpr auto AN_OBJECTIVE_VALUE = 0.5f;
 
 Pablo::Pablo() {
 	setPostGlobal<StatePabloGlobal>();
