@@ -19,14 +19,16 @@ public:
 	static void MyPixelShader(cpu_ps_io& io);
 
 private:
-    inline static App* s_pApp = nullptr;
+	inline static App* s_pApp = nullptr;
 
 
-	XMFLOAT2 m_lastMousePos = { 0, 0 };
+	XMFLOAT2 m_lastMousePos ={(float)cpuEngine.GetWindow()->GetWidth() / 2, (float)cpuEngine.GetWindow()->GetHeight() / 2};
 	shuffle* m_shuffle;
 
 	cpu_font m_font;
 
+
+	cpu_texture* m_pemptyTexMex = nullptr;
 	cpu_texture m_textureTable;
 	cpu_texture m_Rebords;
 
