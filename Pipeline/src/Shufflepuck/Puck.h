@@ -2,14 +2,19 @@
 
 struct cpu_entity;
 
-struct Puck {
+struct myEntity {
     cpu_entity* entity;
+    XMFLOAT2 Velocity;
+};
 
+struct Puck {
+    myEntity* entity;
 
     int getPosX() const;
     int getPosZ() const;
-    XMFLOAT2 getPos() const;
-    float getRatioZ(); //return a flaot enter 0 and 1 basing on where it is on the board, 0 = player goal 1 = enemy goal
 
-    float getVelocityZ() const;
+    float getRatioZ(); // 0 = Player goal,  1 = Enemy goal
+    float getRatioX(); // 0 = Left, 1 = Right
+
+    XMFLOAT2 getVelocity() const;
 };

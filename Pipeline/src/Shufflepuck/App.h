@@ -23,9 +23,9 @@ private:
 	cpu_texture m_textureTable;
 	cpu_texture m_Rebords;
 
-	cpu_entity* m_pTable;
-	cpu_entity* m_pPledges1;
-	cpu_entity* m_pPledges2;
+	cpu_entity* m_pTable = nullptr;
+	cpu_entity* m_pPledges1 = nullptr;
+	cpu_entity* m_pPledges2 = nullptr;
 
 	cpu_mesh m_meshTable;
 	cpu_mesh m_meshPledges1;
@@ -33,5 +33,7 @@ private:
 
 	cpu_material m_materialTable;
 	cpu_material m_materialPledges;
+
+	
 };
 
