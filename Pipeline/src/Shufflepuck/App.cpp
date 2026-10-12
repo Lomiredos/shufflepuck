@@ -43,7 +43,7 @@ void App::OnStart()
 	m_pPledges1->pMesh = &m_meshPledges1;
 	m_pPledges1->pMaterial = &m_materialPledges;
 
-	m_pPledges1->transform.pos.x = 3.5f;
+	m_pPledges1->transform.pos.x = 2.0f;
 	m_pPledges1->transform.pos.y = 0.0f;
 	m_pPledges1->transform.pos.z = 0.0f;
 
@@ -52,7 +52,7 @@ void App::OnStart()
 	m_pPledges2->pMesh = &m_meshPledges2;
 	m_pPledges2->pMaterial = &m_materialPledges;
 
-	m_pPledges2->transform.pos.x = -3.5f;
+	m_pPledges2->transform.pos.x = -2.0f;
 	m_pPledges2->transform.pos.y = 0.0f;
 	m_pPledges2->transform.pos.z = 0.0f;
 	
@@ -62,18 +62,18 @@ void App::OnStart()
 	m_pTable->transform.sca.z = 5.0f;
 
 	//Scale Rebords
-	m_pPledges1->transform.sca.x = 3.0f;
-	m_pPledges1->transform.sca.y = 1.0f;
+	m_pPledges1->transform.sca.x = 1.0f;
+	m_pPledges1->transform.sca.y = 2.0f;
 	m_pPledges1->transform.sca.z = 5.0f;
 
-	m_pPledges2->transform.sca.x = 3.0f;
-	m_pPledges2->transform.sca.y = 1.0f;
+	m_pPledges2->transform.sca.x = 1.0f;
+	m_pPledges2->transform.sca.y = 2.0f;
 	m_pPledges2->transform.sca.z = 5.0f;
 
 	//Camera
 
 	cpuEngine.GetCamera()->transform.pos.x = 0.0f;
-	cpuEngine.GetCamera()->transform.pos.y = 7.0f;
+	cpuEngine.GetCamera()->transform.pos.y = 4.2f;
 	cpuEngine.GetCamera()->transform.pos.z = -5.0f;
 
 	cpuEngine.GetCamera()->transform.LookAt(0.0f, 0.0f, 0.0f);
