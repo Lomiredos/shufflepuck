@@ -1,38 +1,47 @@
 #include "pch.h"
 #include "Pablo.h"
+#include "Puck.h"
+#include "Enemy.h"
 
 constexpr auto AN_OBJECTIVE_VALUE = 0.5f;
 
-Pablo::Pablo() {
-	setPostGlobal<StatePabloGlobal>();
-	addFSM<StatePabloAttack>();
-	addFSM<StatePabloControl>();
+Pablo::Pablo() : Enemy() {
+
+	m_pFSM = cpuEngine.CreateFSM(this);
+	m_pFSM->SetPostGlobal<StatePabloGlobal>();
+	m_pFSM->Add<StatePabloAttack>();
+	m_pFSM->Add<StatePabloControl>();
+}
+
+Pablo::~Pablo() {
+
+	m_pFSM = cpuEngine.Release(m_pFSM);
+
 }
 
 
-
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-
+//AATTTTENTIONNNN PPARAM DOIT ETRE PUCK SINON CRASH
 void StatePabloGlobal::OnEnter(Pablo& cur, int from, void* pParam) {
-
+	cur.pPuck = reinterpret_cast<Puck*>(pParam);
 }
 
 void StatePabloGlobal::OnExecute(Pablo& cur) {
 
 
 
-	if (cur.pPuck->getRatioZ() > 0.5f && cur.pPuck->GetVelocityZ() < AN_OBJECTIVE_VALUE)
+	if (cur.pPuck->getRatioZ() > 0.5f && cur.pPuck->getVelocityZ() < AN_OBJECTIVE_VALUE)
 	{
 		cur.GetFSM()->ToState(CPU_ID(StatePabloAttack));
 		return;
 	}
 
 
-	if (cur.pPuck->getRatioZ() > 0.5f && cur.pPuck->GetVelocityZ() > AN_OBJECTIVE_VALUE)
+	if (cur.pPuck->getRatioZ() > 0.5f && cur.pPuck->getVelocityZ() > AN_OBJECTIVE_VALUE)
 	{
 		cur.GetFSM()->ToState(CPU_ID(StatePabloControl));
 		return;
@@ -68,7 +77,7 @@ void StatePabloControl::OnEnter(Pablo& cur, int from, void* pParam) {
 }
 
 void StatePabloControl::OnExecute(Pablo& cur) {
-	if (cur.pPuck->GetVelocityZ() < AN_OBJECTIVE_VALUE) {
+	if (cur.pPuck->getVelocityZ() < AN_OBJECTIVE_VALUE) {
 		cur.GetFSM()->ToState(CPU_ID(StatePabloAttack));
 		return;
 	}

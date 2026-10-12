@@ -19,18 +19,12 @@ public:
 	void Update();
 
 	cpu_entity* GetEntity() const { return m_pEntity; }
-	cpu_fsm<Enemy>* GetFSM() const { return m_pFSM; }
 
 
-	template<typename T>
-	void setPostGlobal();
 
-	template<typename T>
-	void addFSM();
 
 protected:
 	cpu_entity* m_pEntity;
-	cpu_fsm<Enemy>* m_pFSM;
 
 
 };
