@@ -1,0 +1,33 @@
+{
+    "projects": {
+        "260C53C7-71C2-4D37-59D7-596D22F80360": {
+            "config-debug": {
+                "additionalDependencies": ["../../cpulib/lib/cpu-engine-debug.lib", "../../cpulib/lib/cpu-render-debug.lib", "../../cpulib/lib/cpu-core-debug.lib",
+                 "../../cpulib/lib/cpu-engine.lib", "../../cpulib/lib/cpu-render.lib", "../../cpulib/lib/cpu-core.lib"],
+                "additionalIncludeDirectories": ["../../cpulib/include/cpu-core", "../../cpulib/include/cpu-render", "../../cpulib/include/cpu-engine"],
+                "additionalLibraryDirectories": [],
+                "preprocessorDefinitions": []
+            },
+            "config-release": {
+                "additionalDependencies": [],
+                "additionalIncludeDirectories": [],
+                "additionalLibraryDirectories": [],
+                "preprocessorDefinitions": []
+            },
+            "dependencies": [],
+            "dependents": [],
+            "name": "Shufflepuck",
+            "property-lib": false,
+            "property-pch": true,
+            "property-vcpkg": false,
+            "property-window": true
+        }
+    },
+    "projects_name_to_guid": {
+        "Shufflepuck": "260C53C7-71C2-4D37-59D7-596D22F80360"
+    },
+    "solution_guid": "55076D4F-533D-3A16-0CD3-4B3346FE5ECA",
+    "solution_name": "Shufflepuck",
+    "startup_project": "",
+    "version": "2.0"
+}
