@@ -32,7 +32,8 @@ public:
 		m_enemyShuffle->transform.pos.x = 0.f;
 		m_enemyShuffle->transform.pos.y = 1.f;
 		m_enemyShuffle->transform.pos.z = 1.5f;
-		m_actualEnemy = new T();
+		m_actualEnemy = new T(m_enemyShuffle);
+		static_cast<T*>(m_actualEnemy)->GetFSM()->ToState(0, (void*)(&m_puck));
 		m_enemyShuffle->transform.Scale(m_actualEnemy->puckSize / 0.2f);
 	}
 

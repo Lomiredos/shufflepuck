@@ -105,6 +105,10 @@ void App::OnStart()
 	cpuEngine.GetCamera()->transform.LookAt(0.0f, 0.0f, 0.0f);
 	cpuEngine.SetCursor(m_pemptyTexMex);
 
+	XMFLOAT2 min = { m_pTable->transform.pos.x - m_pTable->transform.sca.x + 1.5f, m_pTable->transform.pos.z - m_pTable->transform.sca.z + 2.f };
+	XMFLOAT2 max = { m_pTable->transform.pos.x + m_pTable->transform.sca.x - 1.5f, m_pTable->transform.pos.z + m_pTable->transform.sca.z - 3.f };
+
+	m_puck.setMinMax(min, max);
 	setEnemy<Pablo>();
 }
 
@@ -140,9 +144,9 @@ void App::OnUpdate()
 	m_playershuffle->transform.pos.x = std::min(std::max(m_pTable->transform.pos.x - m_pTable->transform.sca.x +1.5f, m_playershuffle->transform.pos.x -= deltaMousePos.x), m_pTable->transform.pos.x + m_pTable->transform.sca.x -1.5f);
 	m_playershuffle->transform.pos.z = std::min(std::max(m_pTable->transform.pos.z - m_pTable->transform.sca.z + 2.f, m_playershuffle->transform.pos.z += deltaMousePos.y), m_pTable->transform.pos.z -1.f);
 
-	XMFLOAT2 min = { m_pTable->transform.pos.x - m_pTable->transform.sca.x + 1.5f, m_pTable->transform.pos.z - m_pTable->transform.sca.z + 2.f};
-	XMFLOAT2 max = { m_pTable->transform.pos.x + m_pTable->transform.sca.x - 1.5f, m_pTable->transform.pos.z + m_pTable->transform.sca.z - 3.f };
-	m_puck.update(min, max);
+	
+
+	m_puck.update();
 
 	cpu_hit hit = CheckCollideFromTwoSphere(m_playershuffle->sphere, m_puck.entity->sphere);
 	if (hit.dist < m_puck.m_size + m_playershuffle->sphere.radius) {
