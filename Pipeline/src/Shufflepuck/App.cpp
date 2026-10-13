@@ -122,7 +122,7 @@ void App::OnUpdate()
 	XMFLOAT2 mousePos;
 	cpuEngine.GetCursor(mousePos);
 
-	if (cursorHistory.size() <= 25)
+	if (cursorHistory.size() < 10)
 		cursorHistory.push_back(mousePos);
 	else
 	{
@@ -131,15 +131,16 @@ void App::OnUpdate()
 		cursorHistory.push_back(mousePos);
 	}
 	
-	XMFLOAT2 Vect = {m_puck.entity->transform.pos.x - cursorHistory.at(0).x, m_puck.entity->transform.pos.y - cursorHistory.at(0).y};
-	float lenght = sqrt(Vect.x * Vect.x + Vect.y * Vect.y);
+	XMFLOAT2 diff = { m_playershuffle->transform.pos.x - cursorHistory.at(0).x, m_playershuffle->transform.pos.y - cursorHistory.at(0).y};
+	float speed = sqrt(diff.x * diff.x + diff.y * diff.y);
+
 
 
 
 	/////////////////////////////////////////////////////////
 	XMFLOAT2 VectEnemy = { m_enemyShuffle->transform.pos.x,  m_enemyShuffle->transform.pos.z};
 
-	if (EnemyPosHistory.size() <= 25)
+	if (EnemyPosHistory.size() < 10)
 		EnemyPosHistory.push_back(VectEnemy);
 	else
 	{
@@ -173,14 +174,14 @@ void App::OnUpdate()
 	if (hit.dist < m_puck.m_size + m_playershuffle->sphere.radius) {
 		m_puck.entity->transform.Move(hit.dist - m_puck.m_size);
 		m_puck.velocity = { hit.pt.x, hit.pt.z };
-		m_puck.speed += lenght / 300.0f;
+		m_puck.speed += speed * 0.02f;
 	}
 
 	if (m_actualEnemy) {
 		hit = CheckCollideFromTwoSphere(m_enemyShuffle->sphere, m_puck.entity->sphere);
 		if (hit.dist < m_puck.m_size + m_enemyShuffle->sphere.radius) {
 			m_puck.velocity = { hit.pt.x, hit.pt.z };
-			m_puck.speed += lenghtEnemy;
+			m_puck.speed += lenghtEnemy * 0.02f;
 		}
 	}
 
