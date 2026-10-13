@@ -5,6 +5,8 @@
 
 using shuffle = cpu_entity;
 
+
+
 class App
 {
 public:
@@ -64,6 +66,8 @@ private:
 
 	Enemy* m_actualEnemy = nullptr;
 
+	std::vector<XMFLOAT2> cursorHistory;
+	
 	
 };
 
