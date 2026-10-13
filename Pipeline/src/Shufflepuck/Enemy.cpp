@@ -1,9 +1,10 @@
 #include "pch.h"
 #include "Enemy.h"
 
-Enemy::Enemy()
+Enemy::Enemy(shuffle* _pshuffle)
 {
 	m_pEntity = nullptr;
+	pshuffle = _pshuffle;
 }
 
 Enemy::~Enemy()

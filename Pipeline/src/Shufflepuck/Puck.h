@@ -10,9 +10,12 @@ struct myEntity {
 struct Puck : public myEntity {
     
 
+    XMFLOAT2 min;
+    XMFLOAT2 max;
+
+
     float speed = 1.f;
     float m_size = 0.2f;
-
     int getPosX() const;
     int getPosZ() const;
 
@@ -21,6 +24,8 @@ struct Puck : public myEntity {
 
     XMFLOAT2 getVelocity() const;
 
-    void update(const XMFLOAT2& _min, const XMFLOAT2& _max);
+
+    void setMinMax(const XMFLOAT2& _min, const XMFLOAT2& _max);
+    void update();
 
 };

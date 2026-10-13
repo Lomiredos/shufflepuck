@@ -3,15 +3,13 @@
 struct cpu_mesh;
 struct cpu_texture;
 struct cpu_entity;
-template<typename T>
-struct cpu_fsm;
-
+using shuffle = cpu_entity;
 
 class Enemy {
 
 public:
 	virtual ~Enemy();
-	Enemy();
+	Enemy(shuffle* _pshuffle);
 
 	void Create(cpu_mesh* _pMesh, cpu_texture* _ptexture);
 	void Destroy();
@@ -22,6 +20,8 @@ public:
 
 
 	float puckSize = 0.2f;
+
+	shuffle* pshuffle = nullptr;
 
 protected:
 	cpu_entity* m_pEntity;
