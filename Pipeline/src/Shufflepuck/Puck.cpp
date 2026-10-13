@@ -53,7 +53,7 @@ void Puck::update(const XMFLOAT2& _min, const XMFLOAT2& _max) {
 		entity->transform.pos.z += velocity.y * dt;
 	}
 
-	speed -= speed * dt;
+	speed *= 0.90f;
 	
 	if (speed <= 0.001f) speed = 0.f;
 	
