@@ -3,13 +3,14 @@
 #include "Puck.h"
 #include "Enemy.h"
 
-constexpr auto AN_OBJECTIVE_VALUE = 0.5f;
+constexpr float AN_OBJECTIVE_VALUE = 0.5f;
+constexpr float PI = 3.1415926535;
+
 
 std::vector<XMFLOAT2> genererLemniscate(double a, int nbPointsTotal) {
 	std::vector<XMFLOAT2> points;
 	points.reserve(nbPointsTotal);
 
-	float PI = 3.1415926535f;
 	std::pair<double, double> intervalles[4] = {
 		{0.0, -PI / 4.0},      
 		{3.0 * PI / 4.0, PI},      
@@ -39,6 +40,23 @@ std::vector<XMFLOAT2> genererLemniscate(double a, int nbPointsTotal) {
 
 	return points;
 }
+
+float GetYaw(const XMFLOAT4& _quat) {
+	float siny_c = 2.0 * (_quat.w * _quat.y - _quat.z * _quat.x);
+
+	float yaw_radians;
+
+	if (std::abs(siny_c) >= 1.0) {
+		yaw_radians = std::copysign(PI / 2.0, siny_c);
+	}
+	else {
+		yaw_radians = std::asin(siny_c);
+	}
+
+	return yaw_radians * (180.0 / PI);
+}
+
+
 
 Pablo::Pablo(shuffle* _pshuffle) : Enemy(_pshuffle) {
 
@@ -77,14 +95,14 @@ void StatePabloGlobal::OnExecute(Pablo& cur) {
 
 	if (cur.pPuck == nullptr) return;
 
-	if (cur.pPuck->getRatioZ() > 0.5f && cur.pPuck->getVelocity().y < AN_OBJECTIVE_VALUE)
+	if (cur.pPuck->getRatioZ() > 0.3f && cur.pPuck->getVelocity().y < AN_OBJECTIVE_VALUE)
 	{
 		cur.GetFSM()->ToState(CPU_ID(StatePabloAttack));
 		return;
 	}
 
 
-	if (cur.pPuck->getRatioZ() > 0.5f && cur.pPuck->getVelocity().y > AN_OBJECTIVE_VALUE)
+	if (cur.pPuck->getRatioZ() > 0.3f && cur.pPuck->getVelocity().y > AN_OBJECTIVE_VALUE)
 	{
 		cur.GetFSM()->ToState(CPU_ID(StatePabloControl));
 		return;
@@ -116,6 +134,9 @@ void StatePabloGlobal::OnExit(Pablo& cur, int to) {
 
 void StatePabloAttack::OnEnter(Pablo& cur, int from, void* pParam) {
 
+	
+
+
 }
 
 void StatePabloAttack::OnExecute(Pablo& cur) {
@@ -136,6 +157,12 @@ void StatePabloAttack::OnExit(Pablo& cur, int to) {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 void StatePabloControl::OnEnter(Pablo& cur, int from, void* pParam) {
+
+	float puckdir = GetYaw(cur.pPuck->entity->transform.quat);
+	XMFLOAT2 pos = {cur.pPuck->entity->transform.pos.x, cur.pPuck->entity->transform.pos.z};
+
+
+	float Zgoal = 
 
 }
 
