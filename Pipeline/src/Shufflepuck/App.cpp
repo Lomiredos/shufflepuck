@@ -10,7 +10,7 @@ cpu_hit CheckCollideFromTwoSphere(const cpu_sphere& _s1, const cpu_sphere& _s2) 
 	XMFLOAT2 pt = { data.pt.x, data.pt.z };
 	
 	XMStoreFloat2(&pt, XMVector2Normalize(XMLoadFloat2(&pt)));
-	data.pt = { pt.x, 0, pt.y };
+	data.pt = { -pt.x, 0, -pt.y };
 	return data;
 }
 
@@ -116,6 +116,20 @@ void App::OnUpdate()
 	XMFLOAT2 mousePos;
 	cpuEngine.GetCursor(mousePos);
 
+	if (cursorHistory.size() < 25)
+		cursorHistory.push_back(mousePos);
+	else
+	{
+		cursorHistory.erase(cursorHistory.begin());
+		std::rotate(cursorHistory.begin(), cursorHistory.begin() + 1, cursorHistory.end());
+		cursorHistory.push_back(mousePos);
+	}
+	
+	//cursorHistory.at(0);
+	
+	XMFLOAT2 Vect = {mousePos.x - cursorHistory.at(0).x, mousePos.y - cursorHistory.at(0).y};
+	float lenght = sqrt(Vect.x * Vect.x + Vect.y * Vect.y);
+
 	XMFLOAT2 deltaMousePos;
 	XMStoreFloat2(&deltaMousePos, XMLoadFloat2(&m_lastMousePos) - XMLoadFloat2(&mousePos));
 	XMFLOAT2 zz(cpuEngine.GetWindow()->GetWidth() / 2, cpuEngine.GetWindow()->GetHeight() / 2);
@@ -123,11 +137,9 @@ void App::OnUpdate()
 	cpuEngine.SetCursor(zz);
 	deltaMousePos.x /= 100;
 	deltaMousePos.y /= 100;
-
+	
 	m_playershuffle->transform.pos.x = std::min(std::max(m_pTable->transform.pos.x - m_pTable->transform.sca.x +1.5f, m_playershuffle->transform.pos.x -= deltaMousePos.x), m_pTable->transform.pos.x + m_pTable->transform.sca.x -1.5f);
 	m_playershuffle->transform.pos.z = std::min(std::max(m_pTable->transform.pos.z - m_pTable->transform.sca.z + 2.f, m_playershuffle->transform.pos.z += deltaMousePos.y), m_pTable->transform.pos.z -1.f);
-
-	
 
 	XMFLOAT2 min = { m_pTable->transform.pos.x - m_pTable->transform.sca.x + 1.5f, m_pTable->transform.pos.z - m_pTable->transform.sca.z + 2.f};
 	XMFLOAT2 max = { m_pTable->transform.pos.x + m_pTable->transform.sca.x - 1.5f, m_pTable->transform.pos.z + m_pTable->transform.sca.z - 3.f };
@@ -135,18 +147,23 @@ void App::OnUpdate()
 
 	cpu_hit hit = CheckCollideFromTwoSphere(m_playershuffle->sphere, m_puck.entity->sphere);
 	if (hit.dist < m_puck.m_size + m_playershuffle->sphere.radius) {
-		m_puck.velocity = { -hit.pt.x, -hit.pt.z };
-		m_puck.speed = 4;
+		m_puck.entity->transform.LookTo(hit.pt);
+		m_puck.entity->transform.Move(hit.dist - m_puck.m_size);
+		m_puck.velocity = { hit.pt.x, hit.pt.z };
+		m_puck.speed += lenght / 100.f;
 	}
 
 	if (m_actualEnemy) {
 		hit = CheckCollideFromTwoSphere(m_enemyShuffle->sphere, m_puck.entity->sphere);
 		if (hit.dist < m_puck.m_size + m_enemyShuffle->sphere.radius) {
-			m_puck.velocity = { -hit.pt.x, -hit.pt.z };
-			m_puck.speed = 4;
-
+			m_puck.velocity = { hit.pt.x, hit.pt.z };
+			m_puck.speed += lenght / 100.f;
 		}
 	}
+
+	
+	
+	
 
 }
 

@@ -11,9 +11,12 @@
 	#pragma comment(lib, "x64/Release/cpu-engine.lib")
 #endif
 
+#include <iostream>
+
 #include "../cpu-engine/cpu-engine.h"
 #include "App.h"
 #include "Puck.h"
 #include "Enemy.h"
+
 
 #endif
