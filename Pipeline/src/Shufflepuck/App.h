@@ -1,6 +1,9 @@
 #pragma once
-#include "pch.h"
+
 #include "Puck.h"
+
+
+using shuffle = cpu_entity;
 
 class App
 {
@@ -18,27 +21,31 @@ public:
 	static void MyPixelShader(cpu_ps_io& io);
 
 private:
-    inline static App* s_pApp = nullptr;
+	inline static App* s_pApp = nullptr;
+
+
+	XMFLOAT2 m_lastMousePos ={(float)cpuEngine.GetWindow()->GetWidth() / 2, (float)cpuEngine.GetWindow()->GetHeight() / 2};
+	shuffle* m_shuffle;
 
 	cpu_font m_font;
+	Puck m_puck;
 
+	cpu_texture* m_pemptyTexMex = nullptr;
 	cpu_texture m_textureTable;
 	cpu_texture m_Rebords;
-	cpu_texture m_Puck;
 
 	cpu_entity* m_pTable = nullptr;
 	cpu_entity* m_pPledges1 = nullptr;
 	cpu_entity* m_pPledges2 = nullptr;
-	Puck m_pPuck;
 
-	cpu_mesh m_meshTable;
-	cpu_mesh m_meshPledges1;
-	cpu_mesh m_meshPledges2;
-	cpu_mesh m_meshPuck;
+	cpu_mesh m_cylinderMeshW;
+	cpu_mesh m_cylinderMeshG;
+	cpu_mesh m_cubeMeshR;
+	cpu_mesh m_cubeMeshB;
 
 	cpu_material m_materialTable;
 	cpu_material m_materialPledges;
-	cpu_material m_materialPuck;
 
+	
 };
 
