@@ -1,5 +1,7 @@
 #include "pch.h"
 
+#include "Pablo.h"
+
 cpu_hit CheckCollideFromTwoSphere(const cpu_sphere& _s1, const cpu_sphere& _s2) {
 	cpu_hit data;
 	data.dist = sqrt((_s1.center.x - _s2.center.x)*(_s1.center.x - _s2.center.x) + (_s1.center.z - _s2.center.z) * (_s1.center.z - _s2.center.z));
@@ -86,9 +88,9 @@ void App::OnStart()
 	*/
 
 
-	m_shuffle = cpuEngine.CreateEntity();
-	m_shuffle->pMesh = &m_cylinderMeshW;
-	m_shuffle->transform.pos.y = 1.f;
+	m_playershuffle = cpuEngine.CreateEntity();
+	m_playershuffle->pMesh = &m_cylinderMeshW;
+	m_playershuffle->transform.pos.y = 1.f;
 
 	m_puck.entity = cpuEngine.CreateEntity();
 	m_puck.entity->pMesh = &m_cylinderMeshG;
@@ -96,7 +98,6 @@ void App::OnStart()
 	m_puck.entity->transform.pos.z = -2.f;
 
 	//Camera
-
 	cpuEngine.GetCamera()->transform.pos.x = 0.0f;
 	cpuEngine.GetCamera()->transform.pos.y = 6.2f;
 	cpuEngine.GetCamera()->transform.pos.z = -7.0f;
@@ -104,6 +105,7 @@ void App::OnStart()
 	cpuEngine.GetCamera()->transform.LookAt(0.0f, 0.0f, 0.0f);
 	cpuEngine.SetCursor(m_pemptyTexMex);
 
+	setEnemy<Pablo>();
 }
 
 void App::OnUpdate()
@@ -122,8 +124,8 @@ void App::OnUpdate()
 	deltaMousePos.x /= 100;
 	deltaMousePos.y /= 100;
 
-	m_shuffle->transform.pos.x = std::min(std::max(m_pTable->transform.pos.x - m_pTable->transform.sca.x +1.5f, m_shuffle->transform.pos.x -= deltaMousePos.x), m_pTable->transform.pos.x + m_pTable->transform.sca.x -1.5f);
-	m_shuffle->transform.pos.z = std::min(std::max(m_pTable->transform.pos.z - m_pTable->transform.sca.z + 2.f, m_shuffle->transform.pos.z += deltaMousePos.y), m_pTable->transform.pos.z -1.f);
+	m_playershuffle->transform.pos.x = std::min(std::max(m_pTable->transform.pos.x - m_pTable->transform.sca.x +1.5f, m_playershuffle->transform.pos.x -= deltaMousePos.x), m_pTable->transform.pos.x + m_pTable->transform.sca.x -1.5f);
+	m_playershuffle->transform.pos.z = std::min(std::max(m_pTable->transform.pos.z - m_pTable->transform.sca.z + 2.f, m_playershuffle->transform.pos.z += deltaMousePos.y), m_pTable->transform.pos.z -1.f);
 
 	
 
@@ -131,18 +133,29 @@ void App::OnUpdate()
 	XMFLOAT2 max = { m_pTable->transform.pos.x + m_pTable->transform.sca.x - 1.5f, m_pTable->transform.pos.z + m_pTable->transform.sca.z - 3.f };
 	m_puck.update(min, max);
 
-	cpu_hit hit = CheckCollideFromTwoSphere(m_shuffle->sphere, m_puck.entity->sphere);
-	if (hit.dist < 0.4f) { // 0.4f c'est les deux rayon combiner, oui c'est moche, et alors ?
+	cpu_hit hit = CheckCollideFromTwoSphere(m_playershuffle->sphere, m_puck.entity->sphere);
+	if (hit.dist < m_puck.m_size + m_playershuffle->sphere.radius) {
 		m_puck.velocity = { -hit.pt.x, -hit.pt.z };
 		m_puck.speed = 4;
 	}
 
+	if (m_actualEnemy) {
+		hit = CheckCollideFromTwoSphere(m_enemyShuffle->sphere, m_puck.entity->sphere);
+		if (hit.dist < m_puck.m_size + m_enemyShuffle->sphere.radius) {
+			m_puck.velocity = { -hit.pt.x, -hit.pt.z };
+			m_puck.speed = 4;
+
+		}
+	}
 
 }
 
 void App::OnExit()
 {
 	delete(m_pemptyTexMex);
+	if (m_actualEnemy) {
+		delete(m_actualEnemy);
+	}
 }
 
 void App::OnRender(int pass)

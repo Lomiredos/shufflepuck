@@ -11,6 +11,7 @@ struct Puck : public myEntity {
     
 
     float speed = 1.f;
+    float m_size = 0.2f;
 
     int getPosX() const;
     int getPosZ() const;

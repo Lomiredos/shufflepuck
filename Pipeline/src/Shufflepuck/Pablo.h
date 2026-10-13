@@ -9,7 +9,7 @@ public:
 	~Pablo();
 	Pablo();
 
-	Puck* pPuck = nullptr;
+	Puck* pPlayerPuck = nullptr;
 
 	cpu_fsm<Pablo>* GetFSM() const { return m_pFSM; }
 
