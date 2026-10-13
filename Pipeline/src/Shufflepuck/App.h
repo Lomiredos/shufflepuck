@@ -67,6 +67,7 @@ private:
 	Enemy* m_actualEnemy = nullptr;
 
 	std::vector<XMFLOAT2> cursorHistory;
+	std::vector<XMFLOAT2> EnemyPosHistory;
 	
 	
 };

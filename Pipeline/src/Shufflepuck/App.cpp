@@ -9,7 +9,7 @@ cpu_hit CheckCollideFromTwoSphere(const cpu_sphere& _s1, const cpu_sphere& _s2) 
 	
 	XMFLOAT2 pt = { data.pt.x, data.pt.z };
 	
-	XMStoreFloat2(&pt, XMVector2Normalize(XMLoadFloat2(&pt)));
+	DirectX::XMStoreFloat2(&pt, XMVector2Normalize(XMLoadFloat2(&pt)));
 	data.pt = { -pt.x, 0, -pt.y };
 	return data;
 }
@@ -129,12 +129,25 @@ void App::OnUpdate()
 		cursorHistory.push_back(mousePos);
 	}
 	
-	
 	XMFLOAT2 Vect = {m_puck.entity->transform.pos.x - cursorHistory.at(0).x, m_puck.entity->transform.pos.y - cursorHistory.at(0).y};
 	float lenght = sqrt(Vect.x * Vect.x + Vect.y * Vect.y);
+	/////////////////////////////////////////////////////////
+	XMFLOAT2 VectEnemy = { m_enemyShuffle->transform.pos.x,  m_enemyShuffle->transform.pos.z};
 
+	if (EnemyPosHistory.size() <= 25)
+		EnemyPosHistory.push_back(VectEnemy);
+	else
+	{
+		EnemyPosHistory.erase(EnemyPosHistory.begin());
+		std::rotate(EnemyPosHistory.begin(), EnemyPosHistory.begin() + 1, EnemyPosHistory.end());
+		EnemyPosHistory.push_back(VectEnemy);
+	}
+
+	XMFLOAT2 VectGuest = { VectEnemy.x - EnemyPosHistory.at(0).x, VectEnemy.y - EnemyPosHistory.at(0).y };
+	float lenghtEnemy = sqrt(VectGuest.x * VectGuest.x + VectGuest.y * VectGuest.y);
+	/////////////////////////////////////////////////////////
 	XMFLOAT2 deltaMousePos;
-	XMStoreFloat2(&deltaMousePos, XMLoadFloat2(&m_lastMousePos) - XMLoadFloat2(&mousePos));
+	DirectX::XMStoreFloat2(&deltaMousePos, XMLoadFloat2(&m_lastMousePos) - XMLoadFloat2(&mousePos));
 	XMFLOAT2 zz(cpuEngine.GetWindow()->GetWidth() / 2, cpuEngine.GetWindow()->GetHeight() / 2);
 	m_lastMousePos = zz;
 	cpuEngine.SetCursor(zz);
@@ -159,7 +172,7 @@ void App::OnUpdate()
 		hit = CheckCollideFromTwoSphere(m_enemyShuffle->sphere, m_puck.entity->sphere);
 		if (hit.dist < m_puck.m_size + m_enemyShuffle->sphere.radius) {
 			m_puck.velocity = { hit.pt.x, hit.pt.z };
-			m_puck.speed += lenght / 300.f;
+			m_puck.speed += lenghtEnemy ;
 		}
 	}
 

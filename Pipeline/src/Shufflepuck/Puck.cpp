@@ -64,7 +64,7 @@ void Puck::update() {
 		entity->transform.pos.z += velocity.y * dt;
 	}
 
-	speed *= 0.90f;
+	speed *= 0.95f;
 	
 	if (speed <= 0.001f) speed = 0.f;
 	
