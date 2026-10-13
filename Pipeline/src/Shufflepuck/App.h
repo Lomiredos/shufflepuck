@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Puck.h"
-
+#include "Enemy.h"
 
 using shuffle = cpu_entity;
 
@@ -20,15 +20,30 @@ public:
 
 	static void MyPixelShader(cpu_ps_io& io);
 
+	template<typename T>
+	void setEnemy() {
+		if (m_enemyShuffle== nullptr) {
+			m_enemyShuffle = cpuEngine.CreateEntity();
+			m_enemyShuffle->pMesh = &m_cylinderMeshW;
+		}
+
+		m_enemyShuffle->transform.pos.x = 0.f;
+		m_enemyShuffle->transform.pos.y = 1.f;
+		m_enemyShuffle->transform.pos.z = 1.5f;
+		m_actualEnemy = new T();
+		m_enemyShuffle->transform.Scale(m_actualEnemy->puckSize / 0.2f);
+	}
+
 private:
 	inline static App* s_pApp = nullptr;
 
 
 	XMFLOAT2 m_lastMousePos ={(float)cpuEngine.GetWindow()->GetWidth() / 2, (float)cpuEngine.GetWindow()->GetHeight() / 2};
-	shuffle* m_shuffle;
 
 	cpu_font m_font;
 	Puck m_puck;
+	shuffle* m_playershuffle = nullptr;
+	shuffle* m_enemyShuffle = nullptr;
 
 	cpu_texture* m_pemptyTexMex = nullptr;
 	cpu_texture m_textureTable;
@@ -45,6 +60,8 @@ private:
 
 	cpu_material m_materialTable;
 	cpu_material m_materialPledges;
+
+	Enemy* m_actualEnemy = nullptr;
 
 	
 };

@@ -14,5 +14,6 @@
 #include "../cpu-engine/cpu-engine.h"
 #include "App.h"
 #include "Puck.h"
+#include "Enemy.h"
 
 #endif

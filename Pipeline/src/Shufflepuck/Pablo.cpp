@@ -11,6 +11,7 @@ Pablo::Pablo() : Enemy() {
 	m_pFSM->SetPostGlobal<StatePabloGlobal>();
 	m_pFSM->Add<StatePabloAttack>();
 	m_pFSM->Add<StatePabloControl>();
+	puckSize = 0.35f;
 }
 
 Pablo::~Pablo() {
@@ -27,21 +28,22 @@ Pablo::~Pablo() {
 
 //AATTTTENTIONNNN PPARAM DOIT ETRE PUCK SINON CRASH
 void StatePabloGlobal::OnEnter(Pablo& cur, int from, void* pParam) {
-	cur.pPuck = reinterpret_cast<Puck*>(pParam);
+	cur.pPlayerPuck = reinterpret_cast<Puck*>(pParam);
 }
 
 void StatePabloGlobal::OnExecute(Pablo& cur) {
 
 
+	if (cur.pPlayerPuck == nullptr) return;
 
-	if (cur.pPuck->getRatioZ() > 0.5f && cur.pPuck->getVelocity().y < AN_OBJECTIVE_VALUE)
+	if (cur.pPlayerPuck->getRatioZ() > 0.5f && cur.pPlayerPuck->getVelocity().y < AN_OBJECTIVE_VALUE)
 	{
 		cur.GetFSM()->ToState(CPU_ID(StatePabloAttack));
 		return;
 	}
 
 
-	if (cur.pPuck->getRatioZ() > 0.5f && cur.pPuck->getVelocity().y > AN_OBJECTIVE_VALUE)
+	if (cur.pPlayerPuck->getRatioZ() > 0.5f && cur.pPlayerPuck->getVelocity().y > AN_OBJECTIVE_VALUE)
 	{
 		cur.GetFSM()->ToState(CPU_ID(StatePabloControl));
 		return;
@@ -60,7 +62,11 @@ void StatePabloAttack::OnEnter(Pablo& cur, int from, void* pParam) {
 }
 
 void StatePabloAttack::OnExecute(Pablo& cur) {
-	if (cur.pPuck->getRatioZ() < 0.5f) {
+
+
+
+	if (cur.pPlayerPuck == nullptr) return;
+	if (cur.pPlayerPuck->getRatioZ() < 0.5f) {
 		cur.GetFSM()->ToState(CPU_ID(StatePabloGlobal));
 		return;
 	}
@@ -77,7 +83,11 @@ void StatePabloControl::OnEnter(Pablo& cur, int from, void* pParam) {
 }
 
 void StatePabloControl::OnExecute(Pablo& cur) {
-	if (cur.pPuck->getVelocity().y < AN_OBJECTIVE_VALUE) {
+
+
+
+	if (cur.pPlayerPuck == nullptr) return;
+	if (cur.pPlayerPuck->getVelocity().y < AN_OBJECTIVE_VALUE) {
 		cur.GetFSM()->ToState(CPU_ID(StatePabloAttack));
 		return;
 	}
