@@ -162,7 +162,7 @@ void StatePabloControl::OnEnter(Pablo& cur, int from, void* pParam) {
 	XMFLOAT2 pos = {cur.pPuck->entity->transform.pos.x, cur.pPuck->entity->transform.pos.z};
 
 
-	float Zgoal = 
+	//float Zgoal = 
 
 }
 
