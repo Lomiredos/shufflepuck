@@ -95,7 +95,7 @@ void App::OnStart()
 	m_puck.entity = cpuEngine.CreateEntity();
 	m_puck.entity->pMesh = &m_cylinderMeshG;
 	m_puck.entity->transform.pos.y = 1.f;
-	m_puck.entity->transform.pos.z = -2.f;
+	m_puck.entity->transform.pos.z = -1.f;
 
 	//Camera
 	cpuEngine.GetCamera()->transform.pos.x = 0.0f;
@@ -125,7 +125,6 @@ void App::OnUpdate()
 		cursorHistory.push_back(mousePos);
 	}
 	
-	//cursorHistory.at(0);
 	
 	XMFLOAT2 Vect = {m_puck.entity->transform.pos.x - cursorHistory.at(0).x, m_puck.entity->transform.pos.y - cursorHistory.at(0).y};
 	float lenght = sqrt(Vect.x * Vect.x + Vect.y * Vect.y);
@@ -149,20 +148,16 @@ void App::OnUpdate()
 	if (hit.dist < m_puck.m_size + m_playershuffle->sphere.radius) {
 		m_puck.entity->transform.Move(hit.dist - m_puck.m_size);
 		m_puck.velocity = { hit.pt.x, hit.pt.z };
-		m_puck.speed += lenght / 100.0f;
+		m_puck.speed += lenght / 300.0f;
 	}
 
 	if (m_actualEnemy) {
 		hit = CheckCollideFromTwoSphere(m_enemyShuffle->sphere, m_puck.entity->sphere);
 		if (hit.dist < m_puck.m_size + m_enemyShuffle->sphere.radius) {
 			m_puck.velocity = { hit.pt.x, hit.pt.z };
-			m_puck.speed += lenght / 100.f;
+			m_puck.speed += lenght / 300.f;
 		}
 	}
-
-	
-	
-	
 
 }
 
