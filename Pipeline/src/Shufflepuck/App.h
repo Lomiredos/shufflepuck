@@ -38,6 +38,8 @@ public:
 	}
 
 private:
+
+	void resetPos();
 	inline static App* s_pApp = nullptr;
 
 

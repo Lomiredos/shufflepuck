@@ -185,6 +185,17 @@ void App::OnUpdate()
 		}
 	}
 
+
+
+	if (cpuInput.IsDownPressed()) {
+		resetPos();
+	}
+
+}
+
+void App::resetPos() {
+	m_puck.entity->transform.pos.y = 1.f;
+	m_puck.entity->transform.pos.z = -1.f;
 }
 
 void App::OnExit()
