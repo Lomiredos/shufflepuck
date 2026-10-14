@@ -14,7 +14,7 @@ struct Capsule {
 	//float lengthSq() const { return dot(*this); }
 };
 
-class App : public Capsule
+class App 
 {
 public:
 	bool checkCapsuleSphereCollision(const Capsule& capsule);

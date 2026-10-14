@@ -53,10 +53,10 @@ bool App::checkCapsuleSphereCollision(const Capsule& capsule)
 
 float App::Strength(shuffle* shuffle)
 {
-	XMFLOAT2 posShuffle = { shuffle->transform.pos.x + dirSS.x * m_puck.m_size, shuffle->transform.pos.z + dirSS.y * shuffle->sphere.radius };
-	XMFLOAT2 dir = { posShuffle.x - posPuck.x ,posShuffle.y - posPuck.y };
+	XMFLOAT2 posShuffle = { shuffle->transform.pos.x + dirSS.x * shuffle->sphere.radius, shuffle->transform.pos.z + dirSS.y * shuffle->sphere.radius };
+	//XMFLOAT2 dir = { posShuffle.x - posPuck.x ,posShuffle.y - posPuck.y };
 
-	float distSquared = dir.x * dir.x + dir.y * dir.y;
+	float distSquared = posShuffle.x * posShuffle.x + posShuffle.y * posShuffle.y;
 
 	return distSquared;
 }
@@ -194,29 +194,16 @@ void App::OnUpdate()
 	m_playershuffle->transform.pos.x = std::min(std::max(m_pTable->transform.pos.x - m_pTable->transform.sca.x + 1.5f, m_playershuffle->transform.pos.x -= deltaMousePos.x), m_pTable->transform.pos.x + m_pTable->transform.sca.x - 1.5f);
 	m_playershuffle->transform.pos.z = std::min(std::max(m_pTable->transform.pos.z - m_pTable->transform.sca.z + 2.f, m_playershuffle->transform.pos.z += deltaMousePos.y), m_pTable->transform.pos.z - 1.f);
 
-
-
-	m_puck.update();
-
 	if (CollideCircle(m_playershuffle))
 	{
+		float dif = Radius - Collide;
+		m_puck.entity->transform.pos.x += dif * dirSP.x;
+		m_puck.entity->transform.pos.z += dif * dirSP.y;
 		//if (checkCapsuleSphereCollision({ {act.x, act.y}, {posPre.x, posPre.y}, m_playershuffle->sphere.radius }))
-		//{
-			dirSS = { act.x - posPre.x , act.y - posPre.y };
-			float speed = Strength(m_playershuffle);
-			float dif = Radius - Collide;
-			m_puck.entity->transform.pos.x += dif * dirSP.x;
-			m_puck.entity->transform.pos.z += dif * dirSP.y;
-			float rspeed = sqrt(speed);
-			m_puck.entity->transform.pos.x += dirSS.x * (m_playershuffle->sphere.radius + m_puck.m_size) * rspeed;
-			m_puck.entity->transform.pos.z += dirSS.y * (m_playershuffle->sphere.radius + m_puck.m_size) * rspeed;
-
-			m_puck.velocity = { dirSS.x, dirSS.y };
-
-			m_puck.speed += speed * 10;
-
-		//}
+		m_puck.velocity = { dirSP.x, dirSP.y };
+		m_puck.speed += dif * 25;
 	}
+
 
 
 
@@ -239,14 +226,14 @@ void App::OnUpdate()
 	}
 
 
-
+	m_puck.update();
 	posPre = act;
 	posPreEnemy = actEnemy;
 }
 
 void App::resetPos() {
 	m_puck.entity->transform.pos.y = 1.f;
-	m_puck.entity->transform.pos.z = -1.f;
+	m_puck.entity->transform.pos.z = -1.5f;
 }
 
 void App::OnExit()
