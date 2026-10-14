@@ -15,5 +15,6 @@
 #include "App.h"
 #include "Puck.h"
 #include "Enemy.h"
+#include "SceneManager.h"
 
 #endif
