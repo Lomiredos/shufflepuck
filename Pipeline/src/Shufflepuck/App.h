@@ -5,11 +5,22 @@
 
 using shuffle = cpu_entity;
 
+struct Capsule {
+	XMFLOAT2 A;
+	XMFLOAT2 B;
+	float radius;
 
+	//float dot(const XMFLOAT2& v) const { return x * v.x  + z * v.z; }
+	//float lengthSq() const { return dot(*this); }
+};
 
-class App
+class App : public Capsule
 {
 public:
+	bool checkCapsuleSphereCollision(const Capsule& capsule);
+	float Strength(shuffle* shuffle);
+	bool CollideCircle(shuffle* shuffle);
+
 	App();
 	virtual ~App();
 
@@ -68,9 +79,15 @@ private:
 
 	Enemy* m_actualEnemy = nullptr;
 
-	std::vector<XMFLOAT2> cursorHistory;
-	std::vector<XMFLOAT2> EnemyPosHistory;
 	
-	
+	XMFLOAT2 posPre = { 0.0f, 0.0f };
+	XMFLOAT2 posPreEnemy = { 0.0f, 0.0f };
+
+	XMFLOAT2 posPuck = { 0.0f, 0.0f };
+	XMFLOAT2 dirSS = { 0.0f, 0.0f };
+	XMFLOAT2 dirSP = { 0.0f, 0.0f };
+
+	float Collide;
+	float Radius;
 };
 
