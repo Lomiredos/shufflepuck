@@ -7,25 +7,37 @@ using shuffle = cpu_entity;
 class GameScene : public Scene {
 private:
 
+	int m_second = 0;
+	float m_count = 0.f;
+
+	std::pair<int, int> m_scores = { 0, 0 };
+
 	cpu_font m_font;
+	cpu_font m_scoreFont;
 	
+	std::map<std::string, cpu_mesh> m_mesh;
+
 	Puck m_puck;
-	
 	shuffle* m_playershuffle = nullptr;
 	shuffle* m_enemyShuffle = nullptr;
 
+	cpu_entity* m_scorePanel = nullptr;
+
 	cpu_texture* m_emptyTexture = nullptr;
+	cpu_texture* m_tableTexture = nullptr;
+	cpu_texture* m_scoreTexture = nullptr;
 
-	XMFLOAT2 m_lastMousePos;
-
-	std::map<std::string, cpu_mesh> m_mesh;
+	cpu_material m_scoreMaterial;
+	cpu_material m_tableMaterial;
 
 	Enemy* m_actualEnemy = nullptr;
 
 
-
+	XMFLOAT2 m_lastMousePos;
 	XMFLOAT2 m_min;
 	XMFLOAT2 m_max;
+	float m_tableCornerRadius = 0.5f; // coins arrondis : mesh + collisions
+	float m_shuffleRadius = 0.2f;     // rayon du cylindre WhiteCylinder
 
 
 	template<typename T>
@@ -45,8 +57,12 @@ private:
 
 
 	void resetPos();
+	void updateName(const std::string& _rightName, const std::string& _leftName);
+	void updateScore(int leftScore, int rightScore);
+	void updateTime(const std::string& time);
 
 
+	void score(bool _positif);
 public:
 	void OnStart() override;
 	void OnUpdate() override;

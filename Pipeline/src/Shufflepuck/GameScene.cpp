@@ -1,6 +1,39 @@
 #include "pch.h"
 #include "GameScene.h"
 
+#include "Pablo.h"
+#include "MeshUtils.h"
+
+static void fillRect(cpu_texture* pTexture, int x, int y, int w, int h)
+{
+	int x1 = std::min(x + w, pTexture->width);
+	int y1 = std::min(y + h, pTexture->height);
+	for (int py = std::max(y, 0); py < y1; ++py)
+	{
+		for (int px = std::max(x, 0); px < x1; ++px)
+		{
+			byte* p = &pTexture->bgra[(py * pTexture->width + px) * 4];
+			p[0] = 0;
+			p[1] = 0;
+			p[2] = 0;
+			p[3] = 255;
+		}
+	}
+}
+
+static const int SCORE_MARGIN = 8;
+static const int SCORE_HALF_W = 256;
+
+
+void GameScene::score(bool _positif) {
+
+	//confetie/particule
+	//reset pos puck
+	//reset stat enemy
+	//reset pos player
+
+}
+
 void GameScene::OnStart()
 {
 
@@ -8,23 +41,53 @@ void GameScene::OnStart()
 	//Font
 	m_font.Create(cpuDevice.GetHeight() <= 512 ? 14 : 28);
 
+
 	m_mesh["RedCube"].CreateCube(0.5f, CPU_RED);
 	m_mesh["BlueCube"].CreateCube(0.5f, CPU_BLUE);
+	m_mesh["WhiteCube"].CreateCube(0.5f, CPU_WHITE);
 	m_mesh["WhiteCylinder"].CreateCylinder(0.1f, 0.2f, 32, true, true, CPU_WHITE);
 	m_mesh["GreenCylinder"].CreateCylinder(0.1f, 0.2f, 32, true, true, CPU_GREEN);
 
+	createRoundedBox(m_mesh["Table"], 1.5f, 0.5f, 2.5f, m_tableCornerRadius, 8, CPU_WHITE);
+
 	cpu_entity* table = cpuEngine.CreateEntity();
-	table->pMesh = &m_mesh["RedCube"];
+	table->pMesh = &m_mesh["Table"];
 
-	//Scale Table
-	table->transform.sca.x = 3.0f;
-	table->transform.sca.y = 1.0f;
-	table->transform.sca.z = 5.0f;
+	m_tableTexture = new cpu_texture();
+	m_tableTexture->Load("../../assets/table.png");
 
+	m_tableMaterial.pTexture = m_tableTexture;
+	table->pMaterial = &m_tableMaterial;
 
 	//scale de la table / 2
 	m_min = { -1.5f, -2.5f };
 	m_max = { 1.5f, 2.5f };
+
+
+
+	m_scorePanel = cpuEngine.CreateEntity();
+	m_scorePanel->pMesh = &m_mesh["WhiteCube"];
+
+	m_scorePanel->transform.sca.x = 1.f;
+	m_scorePanel->transform.sca.y = 2.5f;
+	m_scorePanel->transform.sca.z = 4.5f;
+
+	m_scorePanel->transform.pos.x = -3.f;
+	m_scorePanel->transform.pos.y = 1.75f;
+	m_scorePanel->transform.SetYPR(0.3f, 0, 0.3f);
+	
+	cpu_entity* outScorePanel = cpuEngine.CreateEntity();
+	outScorePanel->pMesh = &m_mesh["WhiteCube"];
+
+	outScorePanel->transform.sca.x = 1.0f;
+	outScorePanel->transform.sca.y = 2.6f;
+	outScorePanel->transform.sca.z = 4.6f;
+
+	outScorePanel->transform.pos.x = -3.1f;
+	outScorePanel->transform.pos.y = 1.75f;
+	outScorePanel->transform.SetYPR(0.3f, 0, 0.3f);
+
+	
 
 	m_playershuffle = cpuEngine.CreateEntity();
 	m_playershuffle->pMesh = &m_mesh["WhiteCylinder"];
@@ -34,7 +97,7 @@ void GameScene::OnStart()
 	m_puck.entity->pMesh = &m_mesh["GreenCylinder"];
 	m_puck.entity->transform.pos.y = 0.7f;
 	m_puck.entity->transform.pos.z = -1.f;
-	m_puck.setMinMax(m_min, m_max);
+	m_puck.setMinMax(m_min, m_max, m_tableCornerRadius);
 
 	//Camera
 	cpuEngine.GetCamera()->transform.pos.x = 0.0f;
@@ -51,12 +114,66 @@ void GameScene::OnStart()
 	m_emptyTexture = new cpu_texture();
 	cpuEngine.SetCursor(m_emptyTexture);
 
+	setEnemy<Pablo>();
+
+	
+	//Score
+	m_scoreFont.Create(64);
+	m_scoreTexture = new cpu_texture();
+
+	m_scoreTexture->width = 512;
+	m_scoreTexture->height = 256;
+	m_scoreTexture->count = m_scoreTexture->width * m_scoreTexture->height;
+	m_scoreTexture->size = m_scoreTexture->count * 4;
+	m_scoreTexture->bgra = new byte[m_scoreTexture->size];
+
+	m_scoreMaterial.pTexture = m_scoreTexture;
+	m_scorePanel->pMaterial = &m_scoreMaterial;
+
+	updateTime("00:00");
+	updateName("PABLO", "GUESS");
+	updateScore(0, 0);
+
+}
+
+void GameScene::updateTime(const std::string& time)
+{
+	XMFLOAT3 white = { 1.f, 1.f, 1.f };
+	fillRect(m_scoreTexture, 0, 0, m_scoreTexture->width, 96);
+	drawTextInRect(m_scoreTexture, &m_scoreFont, time.c_str(), SCORE_MARGIN, SCORE_MARGIN, m_scoreTexture->width - 2 * SCORE_MARGIN, 88, CPU_TEXT_CENTER, &white);
+}
+
+void GameScene::updateName(const std::string& _rightName, const std::string& _leftName)
+{
+	XMFLOAT3 yellow = { 1.f, 1.f, 0.f };
+	fillRect(m_scoreTexture, 0, 96, m_scoreTexture->width, 56);
+	drawTextInRect(m_scoreTexture, &m_scoreFont, _leftName.c_str(), SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 50, CPU_TEXT_CENTER, &yellow);
+	drawTextInRect(m_scoreTexture, &m_scoreFont, _rightName.c_str(), SCORE_HALF_W + SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 50, CPU_TEXT_CENTER, &yellow);
+}
+
+void GameScene::updateScore(int leftScore, int rightScore)
+{
+	XMFLOAT3 red = { 1.f, 0.f, 0.f };
+	fillRect(m_scoreTexture, 0, 152, m_scoreTexture->width, m_scoreTexture->height - 152);
+	drawTextInRect(m_scoreTexture, &m_scoreFont, std::to_string(leftScore).c_str(), SCORE_MARGIN, 152, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
+	drawTextInRect(m_scoreTexture, &m_scoreFont, std::to_string(rightScore).c_str(), SCORE_HALF_W + SCORE_MARGIN, 152, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
 }
 
 void GameScene::OnUpdate()
 {
 	float dt = cpuTime.delta;
 
+	m_count += dt;
+	if (m_count > 1) {
+		m_count -= 1;
+		m_second++;
+		int minutes = m_second / 60;
+		std::string data = minutes < 10 ? "0" + std::to_string(minutes) : std::to_string(minutes);
+		data += ":";
+		int sec = m_second % 60;
+		data += sec < 10 ? "0" + std::to_string(sec) : std::to_string(sec);
+		updateTime(data);
+	}
 
 	XMFLOAT2 mousePos;
 	cpuEngine.GetCursor(mousePos);
@@ -69,15 +186,34 @@ void GameScene::OnUpdate()
 	deltaMousePos.x /= 100;
 	deltaMousePos.y /= 100;
 
-	m_playershuffle->transform.pos.x = std::clamp(m_playershuffle->transform.pos.x -= deltaMousePos.x, m_min.x, m_max.x);
-	m_playershuffle->transform.pos.z = std::clamp(m_playershuffle->transform.pos.z += deltaMousePos.y, m_min.y, (m_min.y + m_max.y) / 2); // que la moitier du terrain
+	XMFLOAT2 shufflePos = { m_playershuffle->transform.pos.x - deltaMousePos.x, m_playershuffle->transform.pos.z + deltaMousePos.y };
+	shufflePos.y = std::min(shufflePos.y, (m_min.y + m_max.y) / 2); // que la moitier du terrain
+	pushInsideRoundedRect(shufflePos, m_min, m_max, m_tableCornerRadius, m_shuffleRadius);
+	m_playershuffle->transform.pos.x = shufflePos.x;
+	m_playershuffle->transform.pos.z = shufflePos.y;
 	
-	m_puck.update();
+	GoalInfo info = m_puck.update();
+
+
+	if (info == GoalInfo::None || info == GoalInfo::Count) return;
+
+	if (info == GoalInfo::Player) {
+		m_scores.first++;
+	}
+	else if (info == GoalInfo::Enemy) {
+		m_scores.second++;
+	}
+	updateScore(m_scores.first, m_scores.second);
+
+	score(info == GoalInfo::Player);
+
 }
 
 void GameScene::OnExit()
 {
 	delete(m_emptyTexture);
+	delete(m_scoreTexture);
+	delete(m_tableTexture);
 	if (m_actualEnemy) {
 		delete(m_actualEnemy);
 	}
@@ -112,7 +248,7 @@ void GameScene::OnRender(int pass)
 
 		//Tu m'aimerais si j'était un papillon ?
 		//OUIOOUPIIOOIOIOUOUOIUOUOIUOI
-
+		
 
 
 		XMFLOAT3 tint = { 1.0f, 1.0f, 0.8f };

@@ -2,6 +2,13 @@
 
 struct cpu_entity;
 
+enum class GoalInfo {
+    None,
+    Player,
+    Enemy,
+    Count
+};
+
 struct myEntity {
     cpu_entity* entity = nullptr;
     XMFLOAT2 velocity = { 0, 0 };
@@ -12,6 +19,7 @@ struct Puck : public myEntity {
 
     XMFLOAT2 min;
     XMFLOAT2 max;
+    float cornerRadius = 0.f;
 
 
     float speed = 1.f;
@@ -25,7 +33,7 @@ struct Puck : public myEntity {
     XMFLOAT2 getVelocity() const;
 
 
-    void setMinMax(const XMFLOAT2& _min, const XMFLOAT2& _max);
-    void update();
+    void setMinMax(const XMFLOAT2& _min, const XMFLOAT2& _max, float _cornerRadius = 0.f);
+    GoalInfo update();
 
 };
