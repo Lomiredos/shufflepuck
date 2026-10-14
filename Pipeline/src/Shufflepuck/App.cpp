@@ -110,10 +110,18 @@ void App::OnStart()
 
 	m_puck.setMinMax(min, max);
 	setEnemy<Pablo>();
+
+	cpuInput.MapActionForVI(0, VK_ESCAPE);
 }
 
 void App::OnUpdate()
 {
+	if (cpuInput.IsActionPressed(0)) m_isPaused = !m_isPaused;
+
+
+	if (m_isPaused) {
+		return;
+	}
 
 	float dt = cpuTime.delta;
 
@@ -159,7 +167,9 @@ void App::OnUpdate()
 	DirectX::XMStoreFloat2(&deltaMousePos, XMLoadFloat2(&m_lastMousePos) - XMLoadFloat2(&mousePos));
 	XMFLOAT2 zz(cpuEngine.GetWindow()->GetWidth() / 2, cpuEngine.GetWindow()->GetHeight() / 2);
 	m_lastMousePos = zz;
-	cpuEngine.SetCursor(zz);
+
+		cpuEngine.SetCursor(zz);
+
 	deltaMousePos.x /= 100;
 	deltaMousePos.y /= 100;
 	
@@ -172,7 +182,7 @@ void App::OnUpdate()
 
 	cpu_hit hit = CheckCollideFromTwoSphere(m_playershuffle->sphere, m_puck.entity->sphere);
 	if (hit.dist < m_puck.m_size + m_playershuffle->sphere.radius) {
-		m_puck.entity->transform.Move(hit.dist - m_puck.m_size);
+		
 		m_puck.velocity = { hit.pt.x, hit.pt.z };
 		m_puck.speed += speed * 0.02f;
 	}
@@ -232,7 +242,13 @@ void App::OnRender(int pass)
 		cpu_stats& stats = *cpuEngine.GetStats();
 		std::string info = CPU_STR(cpuTime.fps) + " fps, ";
 
-		
+
+		//Tu m'aimerais si j'était un papillon ?
+		//OUIOOUPIIOOIOIOUOUOIUOUOIUOI
+
+
+
+
 		XMFLOAT3 tint = { 1.0f, 1.0f, 0.8f };
 		cpuDevice.DrawText(&m_font, info.c_str(), (int)(cpuDevice.GetWidth() * 0.5f), 10, CPU_TEXT_CENTER, &tint);
 		break;

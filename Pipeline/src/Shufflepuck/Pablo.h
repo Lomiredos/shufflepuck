@@ -34,6 +34,11 @@ public:
 };
 
 struct StatePabloControl {
+private:
+	float m_x = 0;
+	float m_z = 0;
+
+public:
 	void OnEnter(Pablo& cur, int from, void* pParam);
 	void OnExecute(Pablo& cur);
 	void OnExit(Pablo& cur, int to);

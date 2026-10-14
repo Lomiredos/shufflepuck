@@ -71,6 +71,8 @@ private:
 	std::vector<XMFLOAT2> cursorHistory;
 	std::vector<XMFLOAT2> EnemyPosHistory;
 	
+
+	bool m_isPaused = false;
 	
 };
 

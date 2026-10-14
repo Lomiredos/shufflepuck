@@ -16,8 +16,8 @@ struct Puck : public myEntity {
 
     float speed = 1.f;
     float m_size = 0.2f;
-    int getPosX() const;
-    int getPosZ() const;
+    float getPosX() const;
+    float getPosZ() const;
 
     float getRatioZ(); // 0 = Player goal,  1 = Enemy goal
     float getRatioX(); // 0 = Left, 1 = Right

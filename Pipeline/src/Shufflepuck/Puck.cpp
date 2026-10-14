@@ -1,12 +1,12 @@
 #include "pch.h"
 #include "Puck.h"
 
-int Puck::getPosX() const
+float Puck::getPosX() const
 {
 	return entity->transform.pos.x;
 }
 
-int Puck::getPosZ() const
+float Puck::getPosZ() const
 {
 	return entity->transform.pos.z;
 }
@@ -20,8 +20,6 @@ float Puck::getRatioX()
 
 float Puck::getRatioZ()
 {
-
-
 	float lenght = max.y - min.y;
 
 	return (getPosZ() + lenght / 2 ) / lenght;
