@@ -5,6 +5,6 @@
 
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, int cmdShow)
 {
-    CPU_RUN(1920, 780);
+    CPU_RUN(960, 540);
     return 0;
 }

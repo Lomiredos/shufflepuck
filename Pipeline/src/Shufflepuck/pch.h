@@ -2,17 +2,18 @@
 #define PCH_H
 
 #ifdef _DEBUG
-	#pragma comment(lib, "x64/Debug/cpu-core.lib")
-	#pragma comment(lib, "x64/Debug/cpu-render.lib")
-	#pragma comment(lib, "x64/Debug/cpu-engine.lib")
+	#pragma comment(lib, "../../cpulib/lib/cpu-core-debug.lib")
+	#pragma comment(lib, "../../cpulib/lib/cpu-engine-debug.lib")
+	#pragma comment(lib, "../../cpulib/lib/cpu-render-debug.lib")
 #else
-	#pragma comment(lib, "x64/Release/cpu-core.lib")
-	#pragma comment(lib, "x64/Release/cpu-render.lib")
-	#pragma comment(lib, "x64/Release/cpu-engine.lib")
+	#pragma comment(lib, "../../cpulib/lib/cpu-core.lib")
+	#pragma comment(lib, "../../cpulib/lib/cpu-engine.lib")
+	#pragma comment(lib, "../../cpulib/lib/cpu-render.lib")
 #endif
 
-#include "../cpu-engine/cpu-engine.h"
+#include "../../cpulib/include/cpu-engine/cpu-engine.h"
 #include "App.h"
 #include "Puck.h"
+#include "Enemy.h"
 
 #endif
