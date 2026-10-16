@@ -144,7 +144,7 @@ bool GameScene::CollideCircle(shuffle* shuffle)
 {
 	XMFLOAT2 pos = { shuffle->transform.pos.x, shuffle->transform.pos.z };
 	dirSP = { posPuck.x - pos.x, posPuck.y - pos.y };
-	Collide = sqrt((posPuck.x - pos.x) * (posPuck.x - pos.x) + (posPuck.y - pos.y) * (posPuck.y - pos.y));
+	Collide = sqrt((dirSP.x) * (dirSP.x) + (dirSP.y) * (dirSP.y));
 	Radius = m_puck.m_size + 0.2f;
 
 	return Collide < Radius;
@@ -182,6 +182,8 @@ void GameScene::updateScore(int leftScore, int rightScore)
 void GameScene::OnUpdate()
 {
 	float dt = cpuTime.delta;
+
+	posPuck = { m_puck.entity->transform.pos.x, m_puck.entity->transform.pos.z };
 
 	m_count += dt;
 	if (m_count > 1) {
@@ -235,8 +237,6 @@ void GameScene::OnUpdate()
 	updateScore(m_scores.first, m_scores.second);
 
 	score(info == GoalInfo::Player);
-
-
 
 }
 
