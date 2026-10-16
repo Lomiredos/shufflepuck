@@ -4,6 +4,19 @@
 
 using shuffle = cpu_entity;
 
+
+struct MovingCircle {
+	XMFLOAT2 lastPos;
+	XMFLOAT2 newPos;
+	float radius;
+};
+
+struct SweepHit {
+	float t;
+	XMFLOAT2 normal;
+};
+
+
 class GameScene : public Scene {
 private:
 
@@ -34,10 +47,11 @@ private:
 
 
 	XMFLOAT2 m_lastMousePos;
+	XMFLOAT2 m_lastEnemyPos = { 0.f, 0.f };
 	XMFLOAT2 m_min;
 	XMFLOAT2 m_max;
 	float m_tableCornerRadius = 0.5f; // coins arrondis : mesh + collisions
-	float m_shuffleRadius = 0.2f;     // rayon du cylindre WhiteCylinder
+	float m_shuffleRadius = 0.35f;     // rayon du cylindre WhiteCylinder
 
 	XMFLOAT2 dirSP = { 0.0f, 0.0f };
 	float Radius = m_puck.m_size + 0.2f;

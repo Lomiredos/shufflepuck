@@ -28,7 +28,7 @@ float Puck::getRatioZ()
 
 XMFLOAT2 Puck::getVelocity() const
 {
-	return velocity;
+	return dir;
 }
 
 void Puck::setMinMax(const XMFLOAT2& _min, const XMFLOAT2& _max, float _cornerRadius) {
@@ -40,16 +40,16 @@ void Puck::setMinMax(const XMFLOAT2& _min, const XMFLOAT2& _max, float _cornerRa
 GoalInfo Puck::update() {
 	float dt = cpuTime.delta;
 
-	entity->transform.pos.x += velocity.x*dt * speed;
-	entity->transform.pos.z += velocity.y * dt * speed;
+	entity->transform.pos.x += dir.x*dt * speed;
+	entity->transform.pos.z += dir.y * dt * speed;
 
 	// but que si on touche le plat
 	bool inGoalWidth = entity->transform.pos.x >= min.x + cornerRadius && entity->transform.pos.x <= max.x - cornerRadius;
 	if (inGoalWidth) {
-		if (entity->transform.pos.z - m_size <= min.y && velocity.y < 0) {
+		if (entity->transform.pos.z - m_size <= min.y && dir.y < 0) {
 			return GoalInfo::Player;
 		}
-		if (entity->transform.pos.z + m_size >= max.y && velocity.y > 0) {
+		if (entity->transform.pos.z + m_size >= max.y && dir.y > 0) {
 			return GoalInfo::Enemy;
 		}
 	}
@@ -60,10 +60,10 @@ GoalInfo Puck::update() {
 		entity->transform.pos.x = pos.x;
 		entity->transform.pos.z = pos.y;
 
-		float dot = velocity.x * normal.x + velocity.y * normal.y;
+		float dot = dir.x * normal.x + dir.y * normal.y;
 		if (dot > 0) {
-			velocity.x -= 2.f * dot * normal.x;
-			velocity.y -= 2.f * dot * normal.y;
+			dir.x -= 2.f * dot * normal.x;
+			dir.y -= 2.f * dot * normal.y;
 		}
 	}
 

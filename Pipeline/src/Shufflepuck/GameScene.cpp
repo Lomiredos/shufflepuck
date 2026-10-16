@@ -2,6 +2,7 @@
 #include "GameScene.h"
 #include "Pablo.h"
 #include "MeshUtils.h"
+#include <optional>
 
 static void fillRect(cpu_texture* pTexture, int x, int y, int w, int h)
 {
@@ -22,12 +23,56 @@ static void fillRect(cpu_texture* pTexture, int x, int y, int w, int h)
 
 static const int SCORE_MARGIN = 8;
 static const int SCORE_HALF_W = 256;
+static const float epsilon = 1e-6f;
 
+
+
+std::optional<SweepHit> SweepCircleCircle(const MovingCircle& _a, const MovingCircle& _b) {
+
+
+	XMVECTOR P0; // position de depart de _a - pos de depart de _b
+	P0 = XMVectorSubtract(XMLoadFloat2(&_a.lastPos), XMLoadFloat2(&_b.lastPos));
+
+	XMVECTOR D; // deplacement relatif
+	{
+		XMVECTOR Da; // deplacement A
+		XMVECTOR Db; // deplacement B
+		Da = XMVectorSubtract(XMLoadFloat2(&_a.newPos), XMLoadFloat2(&_a.lastPos));
+		Db = XMVectorSubtract(XMLoadFloat2(&_b.newPos), XMLoadFloat2(&_b.lastPos));
+
+		D = XMVectorSubtract(Da, Db);
+	}
+	float R = _a.radius + _b.radius; //somme de rayons
+
+
+	float a = XMVectorGetX(XMVector2LengthSq(D));
+	float b = 2.0f * XMVectorGetX(XMVector2Dot(P0, D));
+	float c = XMVectorGetX(XMVector2LengthSq(P0)) - R * R;
+
+	if (a < epsilon) return std::nullopt;
+	if (c <= 0.0f)   return std::nullopt;
+
+	float delta = b * b - 4.0f * a * c;
+	if (delta < 0.0f) return std::nullopt;
+
+	float t = (-b - std::sqrt(delta)) / (2.0f * a);
+	if (t < 0.0f || t > 1.0f) return std::nullopt;
+
+	
+	XMVECTOR BtoA = XMVectorMultiplyAdd(D, XMVectorReplicate(t), P0);
+	XMVECTOR n = XMVector2Normalize(XMVectorNegate(BtoA));
+
+	SweepHit hit;
+	hit.t = t;
+	XMStoreFloat2(&hit.normal, n); 
+	return hit;
+
+}
 
 void GameScene::score(bool _positif) {
 
 	m_puck.entity->transform.pos = { 0, 0.7f, 0.f };
-	m_puck.velocity = {0, 0 };
+	m_puck.dir = {0, 0 };
 
 	//confetie/particule
 	
@@ -46,11 +91,11 @@ void GameScene::OnStart()
 	m_font.Create(cpuDevice.GetHeight() <= 512 ? 14 : 28);
 
 
-	m_mesh["RedCube"].CreateCube(0.5f, CPU_RED);
-	m_mesh["BlueCube"].CreateCube(0.5f, CPU_BLUE);
-	m_mesh["WhiteCube"].CreateCube(0.5f, CPU_WHITE);
-	m_mesh["WhiteCylinder"].CreateCylinder(0.1f, 0.35f, 32, true, true, CPU_WHITE);
-	m_mesh["GreenCylinder"].CreateCylinder(0.1f, 0.2f, 32, true, true, CPU_GREEN);
+	m_meshs["RedCube"].CreateCube(0.5f, CPU_RED);
+	m_meshs["BlueCube"].CreateCube(0.5f, CPU_BLUE);
+	m_meshs["WhiteCube"].CreateCube(0.5f, CPU_WHITE);
+	m_meshs["WhiteCylinder"].CreateCylinder(0.1f, m_shuffleRadius, 32, true, true, CPU_WHITE);
+	m_meshs["GreenCylinder"].CreateCylinder(0.1f, 0.2f, 32, true, true, CPU_GREEN);
 
 	createRoundedBox(m_meshs["Table"], 1.5f, 0.5f, 2.5f, m_tableCornerRadius, 8, CPU_WHITE);
 
@@ -202,33 +247,116 @@ void GameScene::OnUpdate()
 	deltaMousePos.x /= 100;
 	deltaMousePos.y /= 100;
 
+	XMFLOAT2 lastShufflePos = { m_playershuffle->transform.pos.x, m_playershuffle->transform.pos.z };
+
 	XMFLOAT2 shufflePos = { m_playershuffle->transform.pos.x - deltaMousePos.x, m_playershuffle->transform.pos.z + deltaMousePos.y };
 	shufflePos.y = std::min(shufflePos.y, (m_min.y + m_max.y) / 2); // que la moitier du terrain
 	pushInsideRoundedRect(shufflePos, m_min, m_max, m_tableCornerRadius, m_shuffleRadius);
 	m_playershuffle->transform.pos.x = shufflePos.x;
 	m_playershuffle->transform.pos.z = shufflePos.y;
 	
-	if (CollideCircle(m_playershuffle))
-	{
-		float dif = Radius - Collide;
-		m_puck.entity->transform.pos.x += dif * dirSP.x;
-		m_puck.entity->transform.pos.z += dif * dirSP.y;
-		m_puck.velocity = { dirSP.x, dirSP.y };
-		m_puck.speed += dif * 25;
-	}
+	XMFLOAT2 actualEnemyPos = { m_actualEnemy->pshuffle->transform.pos.x, m_actualEnemy->pshuffle->transform.pos.z };
 
-	if (CollideCircle(m_enemyShuffle))
-	{
-		float dif = Radius - Collide;
-		m_puck.entity->transform.pos.x += dif * dirSP.x;
-		m_puck.entity->transform.pos.z += dif * dirSP.y;
-		m_puck.velocity = { dirSP.x, dirSP.y };
-		m_puck.speed += dif * 25;
-	}
+
+
+
+	XMFLOAT2 puckLastPos = { m_puck.getPosX(), m_puck.getPosZ() };
 
 	GoalInfo info = m_puck.update();
 
+	XMFLOAT2 puckNewPos = { m_puck.getPosX(), m_puck.getPosZ() };
 
+	MovingCircle puck{ puckLastPos, puckNewPos, m_puck.m_size };
+	MovingCircle shuffle{ lastShufflePos, shufflePos, m_shuffleRadius};
+	MovingCircle enemy{ m_lastEnemyPos, actualEnemyPos, m_shuffleRadius };
+
+
+	if (std::optional<SweepHit> hit = SweepCircleCircle(puck, shuffle); hit.has_value())
+	{
+		if (dt > epsilon) 
+		{
+			XMVECTOR n = XMLoadFloat2(&hit->normal);
+
+			XMVECTOR shuffleVel = XMVectorScale(
+				XMVectorSubtract(XMLoadFloat2(&shufflePos), XMLoadFloat2(&lastShufflePos)), 1.0f / dt);
+			XMVECTOR puckVel = XMVectorScale(XMLoadFloat2(&m_puck.dir), m_puck.speed);
+			XMVECTOR vRel = XMVectorSubtract(puckVel, shuffleVel);
+
+			float vn = XMVectorGetX(XMVector2Dot(vRel, n));
+
+			if (vn > 0.0f) // les cercles se rapprochent si < 0 ils s'eloignent
+			{
+				XMVECTOR newVel = XMVectorSubtract(
+					puckVel, XMVectorScale(n, (1.0f + 0.9f) * vn));
+
+				XMVECTOR contactPos = XMVectorLerp(
+					XMLoadFloat2(&puck.lastPos), XMLoadFloat2(&puck.newPos), hit->t);
+				XMVECTOR finalPos = XMVectorMultiplyAdd(
+					newVel, XMVectorReplicate((1.0f - hit->t) * dt), contactPos);
+				XMFLOAT2 finalPosF;
+				XMStoreFloat2(&finalPosF, finalPos);
+				m_puck.entity->transform.pos.x = finalPosF.x;
+				m_puck.entity->transform.pos.z = finalPosF.y;
+
+				float newSpeed = XMVectorGetX(XMVector2Length(newVel));
+				if (newSpeed > epsilon)
+				{
+					m_puck.speed = newSpeed;
+					XMStoreFloat2(&m_puck.dir, XMVectorScale(newVel, 1.0f / newSpeed));
+				}
+				else
+				{
+					m_puck.speed = 0.0f;
+				}
+			}
+		}
+	}
+
+	if (std::optional<SweepHit> hit = SweepCircleCircle(puck, enemy); hit.has_value())
+	{
+		if (dt > epsilon)
+		{
+			XMVECTOR n = XMLoadFloat2(&hit->normal);
+
+			XMVECTOR shuffleVel = XMVectorScale(
+				XMVectorSubtract(XMLoadFloat2(&shufflePos), XMLoadFloat2(&lastShufflePos)), 1.0f / dt);
+			XMVECTOR puckVel = XMVectorScale(XMLoadFloat2(&m_puck.dir), m_puck.speed);
+			XMVECTOR vRel = XMVectorSubtract(puckVel, shuffleVel);
+
+			float vn = XMVectorGetX(XMVector2Dot(vRel, n));
+
+			if (vn > 0.0f) // les cercles se rapprochent si < 0 ils s'eloignent
+			{
+				XMVECTOR newVel = XMVectorSubtract(
+					puckVel, XMVectorScale(n, (1.0f + 0.9f) * vn));
+
+				XMVECTOR contactPos = XMVectorLerp(
+					XMLoadFloat2(&puck.lastPos), XMLoadFloat2(&puck.newPos), hit->t);
+				XMVECTOR finalPos = XMVectorMultiplyAdd(
+					newVel, XMVectorReplicate((1.0f - hit->t) * dt), contactPos);
+				XMFLOAT2 finalPosF;
+				XMStoreFloat2(&finalPosF, finalPos);
+				m_puck.entity->transform.pos.x = finalPosF.x;
+				m_puck.entity->transform.pos.z = finalPosF.y;
+
+				float newSpeed = XMVectorGetX(XMVector2Length(newVel));
+				if (newSpeed > epsilon)
+				{
+					m_puck.speed = newSpeed;
+					XMStoreFloat2(&m_puck.dir, XMVectorScale(newVel, 1.0f / newSpeed));
+				}
+				else
+				{
+					m_puck.speed = 0.0f;
+				}
+			}
+		}
+	}
+
+
+
+
+	m_lastEnemyPos = actualEnemyPos;
 	if (info == GoalInfo::None || info == GoalInfo::Count) return;
 
 	if (info == GoalInfo::Player) {

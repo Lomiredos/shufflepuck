@@ -11,7 +11,7 @@ enum class GoalInfo {
 
 struct myEntity {
     cpu_entity* entity = nullptr;
-    XMFLOAT2 velocity = { 0, 0 };
+    XMFLOAT2 dir = { 0, 0 };
 };
 
 struct Puck : public myEntity {
