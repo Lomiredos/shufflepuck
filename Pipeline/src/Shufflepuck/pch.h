@@ -19,5 +19,6 @@
 #include "Puck.h"
 #include "Enemy.h"
 #include "SceneManager.h"
+#include <GameScene.h>
 
 #endif

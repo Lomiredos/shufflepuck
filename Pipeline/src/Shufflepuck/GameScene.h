@@ -39,6 +39,11 @@ private:
 	float m_tableCornerRadius = 0.5f; // coins arrondis : mesh + collisions
 	float m_shuffleRadius = 0.2f;     // rayon du cylindre WhiteCylinder
 
+	XMFLOAT2 dirSP = { 0.0f, 0.0f };
+	float Radius = m_puck.m_size + 0.2f;
+	float Collide = 0.0f;
+	XMFLOAT2 posPuck = { 0.0f, 0.0f };
+
 
 	template<typename T>
 	void setEnemy() {
@@ -57,12 +62,12 @@ private:
 
 
 	void resetPos();
+	bool CollideCircle(shuffle* shuffle);
 	void updateName(const std::string& _rightName, const std::string& _leftName);
 	void updateScore(int leftScore, int rightScore);
 	void updateTime(const std::string& time);
-
-
 	void score(bool _positif);
+
 public:
 	void OnStart() override;
 	void OnUpdate() override;

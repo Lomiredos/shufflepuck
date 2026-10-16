@@ -1,27 +1,9 @@
-
-
-#include "Puck.h"
-#include "Enemy.h"
-
-using shuffle = cpu_entity;
-
-struct Capsule {
-	XMFLOAT2 A;
-	XMFLOAT2 B;
-	float radius;
-
-	//float dot(const XMFLOAT2& v) const { return x * v.x  + z * v.z; }
-	//float lengthSq() const { return dot(*this); }
-};
-
+#include "SceneManager.h"
 
 class App 
 {
 public:
-	bool checkCapsuleSphereCollision(const Capsule& capsule);
-	float Strength(shuffle* shuffle);
-	bool CollideCircle(shuffle* shuffle);
-
+	
 	App();
 	virtual ~App();
 
@@ -32,48 +14,10 @@ public:
 	void OnExit();
 	void OnRender(int pass);
 
-	static void MyPixelShader(cpu_ps_io& io);
-
-
 private:
 
 	SceneManager m_sceneManager;
 	inline static App* s_pApp = nullptr;
 
-	XMFLOAT2 m_lastMousePos ={(float)cpuEngine.GetWindow()->GetWidth() / 2, (float)cpuEngine.GetWindow()->GetHeight() / 2};
-
-	cpu_font m_font;
-	Puck m_puck;
-	shuffle* m_playershuffle = nullptr;
-	shuffle* m_enemyShuffle = nullptr;
-
-	cpu_texture* m_pemptyTexMex = nullptr;
-	cpu_texture m_textureTable;
-	cpu_texture m_Rebords;
-
-	cpu_entity* m_pTable = nullptr;
-	cpu_entity* m_pPledges1 = nullptr;
-	cpu_entity* m_pPledges2 = nullptr;
-
-	cpu_mesh m_cylinderMeshW;
-	cpu_mesh m_cylinderMeshG;
-	cpu_mesh m_cubeMeshR;
-	cpu_mesh m_cubeMeshB;
-
-	cpu_material m_materialTable;
-	cpu_material m_materialPledges;
-
-	Enemy* m_actualEnemy = nullptr;
-
-	
-	XMFLOAT2 posPre = { 0.0f, 0.0f };
-	XMFLOAT2 posPreEnemy = { 0.0f, 0.0f };
-
-	XMFLOAT2 posPuck = { 0.0f, 0.0f };
-	XMFLOAT2 dirSS = { 0.0f, 0.0f };
-	XMFLOAT2 dirSP = { 0.0f, 0.0f };
-
-	float Collide;
-	float Radius;
 };
 

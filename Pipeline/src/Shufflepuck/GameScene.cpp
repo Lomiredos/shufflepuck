@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "GameScene.h"
-
 #include "Pablo.h"
 #include "MeshUtils.h"
 
@@ -136,6 +135,22 @@ void GameScene::OnStart()
 
 }
 
+bool GameScene::CollideCircle(shuffle* shuffle)
+{
+	XMFLOAT2 pos = { shuffle->transform.pos.x, shuffle->transform.pos.z };
+	dirSP = { posPuck.x - pos.x, posPuck.y - pos.y };
+	Collide = sqrt((posPuck.x - pos.x) * (posPuck.x - pos.x) + (posPuck.y - pos.y) * (posPuck.y - pos.y));
+	Radius = m_puck.m_size + 0.2f;
+
+	return Collide < Radius;
+}
+
+void GameScene::resetPos()
+{
+	if (cpuInput.IsDownPressed()) {
+		resetPos();
+	}
+}
 void GameScene::updateTime(const std::string& time)
 {
 	XMFLOAT3 white = { 1.f, 1.f, 1.f };
@@ -192,6 +207,15 @@ void GameScene::OnUpdate()
 	m_playershuffle->transform.pos.x = shufflePos.x;
 	m_playershuffle->transform.pos.z = shufflePos.y;
 	
+	if (CollideCircle(m_playershuffle))
+	{
+		float dif = Radius - Collide;
+		m_puck.entity->transform.pos.x += dif * dirSP.x;
+		m_puck.entity->transform.pos.z += dif * dirSP.y;
+		m_puck.velocity = { dirSP.x, dirSP.y };
+		m_puck.speed += dif * 25;
+	}
+
 	GoalInfo info = m_puck.update();
 
 
@@ -206,6 +230,8 @@ void GameScene::OnUpdate()
 	updateScore(m_scores.first, m_scores.second);
 
 	score(info == GoalInfo::Player);
+
+
 
 }
 
