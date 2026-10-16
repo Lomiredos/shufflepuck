@@ -44,6 +44,11 @@ private:
 	float Collide = 0.0f;
 	XMFLOAT2 posPuck = { 0.0f, 0.0f };
 
+	cpu_particle_emitter* m_pParticle = cpuEngine.CreateParticleEmitter();
+	
+	float timer = 0.0f;
+	bool Goal = false;
+
 
 	template<typename T>
 	void setEnemy() {
@@ -69,6 +74,7 @@ private:
 	void updateScore(int leftScore, int rightScore);
 	void updateTime(const std::string& time);
 	void score(bool _positif);
+	void SetColor(float r, float g, float b, float r1, float g1, float b1, cpu_particle_emitter* emitter);
 
 public:
 	void OnStart() override;

@@ -26,31 +26,37 @@ static const int SCORE_HALF_W = 256;
 
 void GameScene::score(bool _positif) {
 
-	m_puck.entity->transform.pos = { 0, 0.7f, 0.f };
-	m_puck.velocity = {0, 0 };
+	if (_positif)
+		SetColor(0, 0, 0, 255, 0, 0, m_pParticle);
+	else
+		SetColor(0, 0, 255, 0, 255, 0, m_pParticle);
 
-	//confetie/particule
-	
-
+	m_pParticle->active = true;
+	m_puck.entity->transform.pos = { 0, 0.7f, 1.f * _positif ? -1.f : 1.f };
+	m_puck.velocity = { 0, 0 };
 
 	setEnemy<Pablo>();
-	m_playershuffle->transform.pos = { 0, 0.7f, -1.f };
+	m_playershuffle->transform.pos = { 0, 0.7f, -2.f };
 
+}
+
+void GameScene::SetColor(float r, float g, float b, float r1, float g1, float b1, cpu_particle_emitter* emitter)
+{
+	emitter->colorMin = { r, g, b };
+	emitter->colorMax = { r1, g1, b1 };
 }
 
 void GameScene::OnStart()
 {
 
-
 	//Font
 	m_font.Create(cpuDevice.GetHeight() <= 512 ? 14 : 28);
 
-
-	m_mesh["RedCube"].CreateCube(0.5f, CPU_RED);
-	m_mesh["BlueCube"].CreateCube(0.5f, CPU_BLUE);
-	m_mesh["WhiteCube"].CreateCube(0.5f, CPU_WHITE);
-	m_mesh["WhiteCylinder"].CreateCylinder(0.1f, 0.35f, 32, true, true, CPU_WHITE);
-	m_mesh["GreenCylinder"].CreateCylinder(0.1f, 0.2f, 32, true, true, CPU_GREEN);
+	m_meshs["RedCube"].CreateCube(0.5f, CPU_RED);
+	m_meshs["BlueCube"].CreateCube(0.5f, CPU_BLUE);
+	m_meshs["WhiteCube"].CreateCube(0.5f, CPU_WHITE);
+	m_meshs["WhiteCylinder"].CreateCylinder(0.1f, 0.35f, 32, true, true, CPU_WHITE);
+	m_meshs["GreenCylinder"].CreateCylinder(0.1f, 0.2f, 32, true, true, CPU_GREEN);
 
 	createRoundedBox(m_meshs["Table"], 1.5f, 0.5f, 2.5f, m_tableCornerRadius, 8, CPU_WHITE);
 
@@ -79,7 +85,7 @@ void GameScene::OnStart()
 	m_scorePanel->transform.pos.x = -3.f;
 	m_scorePanel->transform.pos.y = 1.75f;
 	m_scorePanel->transform.SetYPR(0.3f, 0, 0.3f);
-	
+
 	cpu_entity* outScorePanel = cpuEngine.CreateEntity();
 	outScorePanel->pMesh = &m_meshs["WhiteCube"];
 
@@ -91,7 +97,7 @@ void GameScene::OnStart()
 	outScorePanel->transform.pos.y = 1.75f;
 	outScorePanel->transform.SetYPR(0.3f, 0, 0.3f);
 
-	
+
 
 	m_playershuffle = cpuEngine.CreateEntity();
 	m_playershuffle->pMesh = &m_meshs["WhiteCylinder"];
@@ -120,7 +126,7 @@ void GameScene::OnStart()
 
 	setEnemy<Pablo>();
 
-	
+
 	//Score
 	m_scoreFont.Create(64);
 	m_scoreTexture = new cpu_texture();
@@ -138,6 +144,19 @@ void GameScene::OnStart()
 	updateName("GUESS", "PABLO");
 	updateScore(0, 0);
 
+	//Particle
+	m_pParticle->active = false;
+
+
+
+	cpuEngine.GetParticleData()->Create(300000);
+
+	m_pParticle->rate = 1.0f;
+	m_pParticle->durationMax = 1.0f;
+	m_pParticle->spread = 1.0f;
+	m_pParticle->spawnRadius = 15.f;
+
+
 }
 
 bool GameScene::CollideCircle(shuffle* shuffle)
@@ -145,7 +164,7 @@ bool GameScene::CollideCircle(shuffle* shuffle)
 	XMFLOAT2 pos = { shuffle->transform.pos.x, shuffle->transform.pos.z };
 	dirSP = { posPuck.x - pos.x, posPuck.y - pos.y };
 	Collide = sqrt((dirSP.x) * (dirSP.x) + (dirSP.y) * (dirSP.y));
-	Radius = m_puck.m_size + 0.2f;
+	Radius = m_puck.m_size + 0.35f;
 
 	return Collide < Radius;
 }
@@ -207,7 +226,7 @@ void GameScene::OnUpdate()
 	pushInsideRoundedRect(shufflePos, m_min, m_max, m_tableCornerRadius, m_shuffleRadius);
 	m_playershuffle->transform.pos.x = shufflePos.x;
 	m_playershuffle->transform.pos.z = shufflePos.y;
-	
+
 	if (CollideCircle(m_playershuffle))
 	{
 		float dif = Radius - Collide;
@@ -228,8 +247,14 @@ void GameScene::OnUpdate()
 
 	GoalInfo info = m_puck.update();
 
+	if (timer > 0)
+	{
+		timer -= dt;
+		if (timer <= 0.f)
+			m_pParticle->active = false;
+	}
 
-	if (info == GoalInfo::None || info == GoalInfo::Count) return;
+	if (info == GoalInfo::None) return;
 
 	if (info == GoalInfo::Player) {
 		m_scores.first++;
@@ -239,7 +264,9 @@ void GameScene::OnUpdate()
 	}
 	updateScore(m_scores.first, m_scores.second);
 
+	timer = 1.f;
 	score(info == GoalInfo::Player);
+
 
 }
 
@@ -282,7 +309,7 @@ void GameScene::OnRender(int pass)
 
 		//Tu m'aimerais si j'était un papillon ?
 		//OUIOOUPIIOOIOIOUOUOIUOUOIUOI
-		
+
 
 
 		XMFLOAT3 tint = { 1.0f, 1.0f, 0.8f };
