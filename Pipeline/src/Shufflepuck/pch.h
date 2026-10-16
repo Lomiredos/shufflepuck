@@ -11,9 +11,13 @@
 	#pragma comment(lib, "../../cpulib/lib/cpu-render.lib")
 #endif
 
+#include "TextTexture.h"
+
+
 #include "../../cpulib/include/cpu-engine/cpu-engine.h"
 #include "App.h"
 #include "Puck.h"
 #include "Enemy.h"
+#include "SceneManager.h"
 
 #endif

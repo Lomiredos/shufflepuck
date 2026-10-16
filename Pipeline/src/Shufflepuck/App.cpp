@@ -1,6 +1,6 @@
 #include "pch.h"
 
-#include "Pablo.h"
+
 
 cpu_hit CheckCollideFromTwoSphere(const cpu_sphere& _s1, const cpu_sphere& _s2) {
 	cpu_hit data;
@@ -13,6 +13,7 @@ cpu_hit CheckCollideFromTwoSphere(const cpu_sphere& _s1, const cpu_sphere& _s2) 
 	data.pt = { -pt.x, 0, -pt.y };
 	return data;
 }
+
 
 bool App::checkCapsuleSphereCollision(const Capsule& capsule)
 {
@@ -73,11 +74,13 @@ bool App::CollideCircle(shuffle* shuffle)
 
 App::App()
 {
+
 	s_pApp = this;
 	CPU_CALLBACK_START(OnStart);
 	CPU_CALLBACK_UPDATE(OnUpdate);
 	CPU_CALLBACK_EXIT(OnExit);
 	CPU_CALLBACK_RENDER(OnRender);
+
 }
 
 App::~App()
@@ -86,91 +89,12 @@ App::~App()
 
 void App::OnStart()
 {
-	//Color
-	cpuEngine.m_skyColor = { 0.f,0.f,0.f };
-	cpuEngine.m_groundColor = { 0.f,0.f,0.f };
-
-	m_pemptyTexMex = new cpu_texture();
-
-	//Font
-	m_font.Create(cpuDevice.GetHeight() <= 512 ? 14 : 28);
-
-	//Table
-	m_cubeMeshR.CreateCube(0.5f, CPU_RED);
-	m_cubeMeshB.CreateCube(0.5f, CPU_BLUE);
-	m_cylinderMeshW.CreateCylinder(0.1f, 0.2f, 32, true, true, CPU_WHITE);
-	m_cylinderMeshG.CreateCylinder(0.1f, 0.2f, 32, true, true, CPU_GREEN);
-
-	m_pTable = cpuEngine.CreateEntity();
-	m_pTable->pMesh = &m_cubeMeshR;
-	m_pTable->pMaterial = &m_materialTable;
-
-	m_pTable->transform.pos.x = 0.0f;
-	m_pTable->transform.pos.y = 0.0f;
-	m_pTable->transform.pos.z = 0.0f;
-
-	/*
-	//Rebords
-	m_pPledges1 = cpuEngine.CreateEntity();
-	m_pPledges1->pMesh = &m_cubeMeshB;
-	m_pPledges1->pMaterial = &m_materialPledges;
-
-	m_pPledges1->transform.pos.x = 2.0f;
-	m_pPledges1->transform.pos.y = 0.0f;
-	m_pPledges1->transform.pos.z = 0.0f;
-
-	m_pPledges2 = cpuEngine.CreateEntity();
-	m_pPledges2->pMesh = &m_cubeMeshB;
-	m_pPledges2->pMaterial = &m_materialPledges;
-
-	m_pPledges2->transform.pos.x = -2.0f;
-	m_pPledges2->transform.pos.y = 0.0f;
-	m_pPledges2->transform.pos.z = 0.0f;
-	*/
-
-	//Scale Table
-	m_pTable->transform.sca.x = 3.0f;
-	m_pTable->transform.sca.y = 1.0f;
-	m_pTable->transform.sca.z = 5.0f;
-
-	/*
-	//Scale Rebords
-	m_pPledges1->transform.sca.x = 1.0f;
-	m_pPledges1->transform.sca.y = 2.0f;
-	m_pPledges1->transform.sca.z = 5.0f;
-
-	m_pPledges2->transform.sca.x = 1.0f;
-	m_pPledges2->transform.sca.y = 2.0f;
-	m_pPledges2->transform.sca.z = 5.0f;
-	*/
-
-
-	m_playershuffle = cpuEngine.CreateEntity();
-	m_playershuffle->pMesh = &m_cylinderMeshW;
-	m_playershuffle->transform.pos.y = 1.f;
-
-	m_puck.entity = cpuEngine.CreateEntity();
-	m_puck.entity->pMesh = &m_cylinderMeshG;
-	m_puck.entity->transform.pos.y = 1.f;
-	m_puck.entity->transform.pos.z = -1.f;
-
-	//Camera
-	cpuEngine.GetCamera()->transform.pos.x = 0.0f;
-	cpuEngine.GetCamera()->transform.pos.y = 6.2f;
-	cpuEngine.GetCamera()->transform.pos.z = -7.0f;
-
-	cpuEngine.GetCamera()->transform.LookAt(0.0f, 0.0f, 0.0f);
-	cpuEngine.SetCursor(m_pemptyTexMex);
-
-	XMFLOAT2 min = { m_pTable->transform.pos.x - m_pTable->transform.sca.x + 1.5f, m_pTable->transform.pos.z - m_pTable->transform.sca.z + 2.f };
-	XMFLOAT2 max = { m_pTable->transform.pos.x + m_pTable->transform.sca.x - 1.5f, m_pTable->transform.pos.z + m_pTable->transform.sca.z - 3.f };
-
-	m_puck.setMinMax(min, max);
-	setEnemy<Pablo>();
+	m_sceneManager.setScene<GameScene>();
 }
 
 void App::OnUpdate()
 {
+
 	XMFLOAT2 act = { m_playershuffle->transform.pos.x, m_playershuffle->transform.pos.z };
 	XMFLOAT2 actEnemy = { m_enemyShuffle->transform.pos.x, m_enemyShuffle->transform.pos.z };
 
@@ -234,18 +158,19 @@ void App::OnUpdate()
 void App::resetPos() {
 	m_puck.entity->transform.pos.y = 1.f;
 	m_puck.entity->transform.pos.z = -1.5f;
+
+	m_sceneManager.OnUpdate();
+
 }
 
 void App::OnExit()
 {
-	delete(m_pemptyTexMex);
-	if (m_actualEnemy) {
-		delete(m_actualEnemy);
-	}
+	m_sceneManager.OnExit();
 }
 
 void App::OnRender(int pass)
 {
+
 	// YOUR CODE HERE
 
 	switch (pass)
@@ -276,8 +201,7 @@ void App::OnRender(int pass)
 		break;
 	}
 	}
-}
-void App::MyPixelShader(cpu_ps_io& io)
-{
-	io.color = io.p.color;
+
+	m_sceneManager.OnRender(pass);
+
 }

@@ -1,4 +1,4 @@
-#pragma once
+
 
 #include "Puck.h"
 #include "Enemy.h"
@@ -13,6 +13,7 @@ struct Capsule {
 	//float dot(const XMFLOAT2& v) const { return x * v.x  + z * v.z; }
 	//float lengthSq() const { return dot(*this); }
 };
+
 
 class App 
 {
@@ -33,26 +34,11 @@ public:
 
 	static void MyPixelShader(cpu_ps_io& io);
 
-	template<typename T>
-	void setEnemy() {
-		if (m_enemyShuffle== nullptr) {
-			m_enemyShuffle = cpuEngine.CreateEntity();
-			m_enemyShuffle->pMesh = &m_cylinderMeshW;
-		}
-
-		m_enemyShuffle->transform.pos.x = 0.f;
-		m_enemyShuffle->transform.pos.y = 1.f;
-		m_enemyShuffle->transform.pos.z = 1.5f;
-		m_actualEnemy = new T(m_enemyShuffle);
-		static_cast<T*>(m_actualEnemy)->GetFSM()->ToState(0, (void*)(&m_puck));
-		m_enemyShuffle->transform.Scale(m_actualEnemy->puckSize / 0.2f);
-	}
 
 private:
 
-	void resetPos();
+	SceneManager m_sceneManager;
 	inline static App* s_pApp = nullptr;
-
 
 	XMFLOAT2 m_lastMousePos ={(float)cpuEngine.GetWindow()->GetWidth() / 2, (float)cpuEngine.GetWindow()->GetHeight() / 2};
 

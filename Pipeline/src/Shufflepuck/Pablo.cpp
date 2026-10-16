@@ -41,23 +41,6 @@ std::vector<XMFLOAT2> genererLemniscate(double a, int nbPointsTotal) {
 	return points;
 }
 
-float GetYaw(const XMFLOAT4& _quat) {
-	float siny_c = 2.0 * (_quat.w * _quat.y - _quat.z * _quat.x);
-
-	float yaw_radians;
-
-	if (std::abs(siny_c) >= 1.0) {
-		yaw_radians = std::copysign(PI / 2.0, siny_c);
-	}
-	else {
-		yaw_radians = std::asin(siny_c);
-	}
-
-	return yaw_radians * (180.0 / PI);
-}
-
-
-
 Pablo::Pablo(shuffle* _pshuffle) : Enemy(_pshuffle) {
 
 	m_pFSM = cpuEngine.CreateFSM(this);
@@ -82,7 +65,9 @@ Pablo::~Pablo() {
 
 //AATTTTENTIONNNN PPARAM DOIT ETRE PUCK SINON CRASH
 void StatePabloGlobal::OnEnter(Pablo& cur, int from, void* pParam) {
-	cur.pPuck = reinterpret_cast<Puck*>(pParam);
+	
+	if (cur.pPuck == nullptr)
+		cur.pPuck = reinterpret_cast<Puck*>(pParam);
 	if (m_isInit == false) {
 		m_points = genererLemniscate(0.6f, 50);
 		m_isInit = true;
@@ -95,14 +80,14 @@ void StatePabloGlobal::OnExecute(Pablo& cur) {
 
 	if (cur.pPuck == nullptr) return;
 
-	if (cur.pPuck->getRatioZ() > 0.3f && cur.pPuck->getVelocity().y < AN_OBJECTIVE_VALUE)
+	if (cur.pPuck->getRatioZ() > 0.7f && (cur.pPuck->getVelocity().y < AN_OBJECTIVE_VALUE || cur.pPuck->getVelocity().x > 0))
 	{
 		cur.GetFSM()->ToState(CPU_ID(StatePabloAttack));
 		return;
 	}
 
 
-	if (cur.pPuck->getRatioZ() > 0.3f && cur.pPuck->getVelocity().y > AN_OBJECTIVE_VALUE)
+	if (cur.pPuck->getRatioZ() > 0.7f && (cur.pPuck->getVelocity().y > AN_OBJECTIVE_VALUE || cur.pPuck->getVelocity().x > 0))
 	{
 		cur.GetFSM()->ToState(CPU_ID(StatePabloControl));
 		return;
@@ -141,13 +126,18 @@ void StatePabloAttack::OnEnter(Pablo& cur, int from, void* pParam) {
 
 void StatePabloAttack::OnExecute(Pablo& cur) {
 
-
+	float dt = cpuTime.delta;
 
 	if (cur.pPuck == nullptr) return;
 	if (cur.pPuck->getRatioZ() < 0.5f) {
 		cur.GetFSM()->ToState(CPU_ID(StatePabloGlobal));
 		return;
 	}
+
+	cur.pshuffle->transform.LookAt(cur.pPuck->entity->transform.pos.x, cur.pshuffle->transform.pos.y, cur.pPuck->entity->transform.pos.z);
+	cur.pshuffle->transform.Move(cur.speed*dt);
+
+
 }
 
 void StatePabloAttack::OnExit(Pablo& cur, int to) {
@@ -158,23 +148,51 @@ void StatePabloAttack::OnExit(Pablo& cur, int to) {
 
 void StatePabloControl::OnEnter(Pablo& cur, int from, void* pParam) {
 
-	float puckdir = GetYaw(cur.pPuck->entity->transform.quat);
+	XMFLOAT2 dir = { cur.pPuck->entity->transform.dir.x,cur.pPuck->entity->transform.dir.z};
 	XMFLOAT2 pos = {cur.pPuck->entity->transform.pos.x, cur.pPuck->entity->transform.pos.z};
+	float radius = cur.pPuck->entity->sphere.radius;
+
+	XMFLOAT2 min = cur.pPuck->min;
+	XMFLOAT2 max = cur.pPuck->max;
+
+	float lenght = max.y - min.y;
+	float Zgoal = max.y - lenght * 0.2f;
 
 
-	//float Zgoal = 
+	while (pos.y < Zgoal) {
+		pos.x += dir.x;
+		pos.y += dir.y;
+
+		if (pos.x - radius < min.x && dir.x < 0) dir.x *= -1;
+		if (pos.x + radius > max.x && dir.x > 0) dir.x *= -1;
+	}
+
+	m_x = pos.x;
+	m_z = Zgoal;
+
+
+
 
 }
 
 void StatePabloControl::OnExecute(Pablo& cur) {
 
-
+	float dt = cpuTime.delta;
 
 	if (cur.pPuck == nullptr) return;
-	if (cur.pPuck->getVelocity().y < AN_OBJECTIVE_VALUE) {
+	if (cur.pPuck->getVelocity().y < AN_OBJECTIVE_VALUE || cur.pPuck->getVelocity().x < 0) {
 		cur.GetFSM()->ToState(CPU_ID(StatePabloAttack));
 		return;
 	}
+
+	if ((m_x - cur.pshuffle->transform.pos.x) * (m_x - cur.pshuffle->transform.pos.x) + (m_z - cur.pshuffle->transform.pos.z) * (m_z - cur.pshuffle->transform.pos.z) > 0.1f) {
+		cur.pshuffle->transform.LookAt(m_x, cur.pshuffle->transform.pos.y, m_z);
+		cur.pshuffle->transform.Move(cur.speed * dt);
+	}
+	else {
+		cur.pshuffle->transform.LookAt(cur.pPuck->getPosX(), cur.pshuffle->transform.pos.y, cur.pPuck->getPosZ());
+	}
+
 }
 
 void StatePabloControl::OnExit(Pablo& cur, int to) {
