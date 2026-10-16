@@ -97,7 +97,10 @@ void GameScene::OnStart()
 	m_meshs["WhiteCylinder"].CreateCylinder(0.1f, m_shuffleRadius, 32, true, true, CPU_WHITE);
 	m_meshs["GreenCylinder"].CreateCylinder(0.1f, 0.2f, 32, true, true, CPU_GREEN);
 
-	createRoundedBox(m_meshs["Table"], 1.5f, 0.5f, 2.5f, m_tableCornerRadius, 8, CPU_WHITE);
+
+	float TableSizeX = 4.5f;
+	float TableSizeZ = 7.5f;
+	createRoundedBox(m_meshs["Table"], TableSizeX, 0.5f, TableSizeZ, m_tableCornerRadius, 8, CPU_WHITE);
 
 	cpu_entity* table = cpuEngine.CreateEntity();
 	table->pMesh = &m_meshs["Table"];
@@ -108,9 +111,9 @@ void GameScene::OnStart()
 	m_tableMaterial.pTexture = m_tableTexture;
 	table->pMaterial = &m_tableMaterial;
 
-	//scale de la table / 2
-	m_min = { -1.5f, -2.5f };
-	m_max = { 1.5f, 2.5f };
+	//scale de la table +-
+	m_min = { -TableSizeX, -TableSizeZ };
+	m_max = { TableSizeX, TableSizeZ };
 
 
 
@@ -121,23 +124,25 @@ void GameScene::OnStart()
 	m_scorePanel->transform.sca.y = 2.5f;
 	m_scorePanel->transform.sca.z = 4.5f;
 
-	m_scorePanel->transform.pos.x = -3.f;
+	m_scorePanel->transform.pos.x = -7.f;
 	m_scorePanel->transform.pos.y = 1.75f;
-	m_scorePanel->transform.SetYPR(0.3f, 0, 0.3f);
+	m_scorePanel->transform.SetYPR(0.4f, 0, 0.3f);
 	
 	cpu_entity* outScorePanel = cpuEngine.CreateEntity();
 	outScorePanel->pMesh = &m_meshs["WhiteCube"];
 
-	outScorePanel->transform.sca.x = 1.0f;
-	outScorePanel->transform.sca.y = 2.6f;
-	outScorePanel->transform.sca.z = 4.6f;
+	outScorePanel->transform.sca.x = 1.f;
+	outScorePanel->transform.sca.y = m_scorePanel->transform.sca.y + 0.1f;
+	outScorePanel->transform.sca.z = m_scorePanel->transform.sca.z + 0.1f;
 
-	outScorePanel->transform.pos.x = -3.1f;
-	outScorePanel->transform.pos.y = 1.75f;
-	outScorePanel->transform.SetYPR(0.3f, 0, 0.3f);
+	outScorePanel->transform.pos.x = m_scorePanel->transform.pos.x - 0.1f;
+	outScorePanel->transform.pos.y = m_scorePanel->transform.pos.y;
+	outScorePanel->transform.SetYPR(0.4f, 0, 0.3f);
 
 	
-
+	cpu_light* light= new cpu_light();
+	light->ambient = 0.5f;
+	cpuDevice.SetLight(light);
 	m_playershuffle = cpuEngine.CreateEntity();
 	m_playershuffle->pMesh = &m_meshs["WhiteCylinder"];
 	m_playershuffle->transform.pos.y = 0.7f;
@@ -150,8 +155,8 @@ void GameScene::OnStart()
 
 	//Camera
 	cpuEngine.GetCamera()->transform.pos.x = 0.0f;
-	cpuEngine.GetCamera()->transform.pos.y = 6.2f;
-	cpuEngine.GetCamera()->transform.pos.z = -7.0f;
+	cpuEngine.GetCamera()->transform.pos.y = 12.2f;
+	cpuEngine.GetCamera()->transform.pos.z = -16.0f;
 	cpuEngine.GetCamera()->transform.LookAt(0.0f, 0.0f, 0.0f);
 
 	//Color

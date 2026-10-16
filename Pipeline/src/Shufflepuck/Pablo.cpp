@@ -48,7 +48,6 @@ Pablo::Pablo(shuffle* _pshuffle) : Enemy(_pshuffle) {
 	m_pFSM->Add<StatePabloAttack>();
 	m_pFSM->Add<StatePabloControl>();
 
-	puckSize = 0.35f;
 }
 
 Pablo::~Pablo() {
@@ -150,7 +149,7 @@ void StatePabloControl::OnEnter(Pablo& cur, int from, void* pParam) {
 
 	XMFLOAT2 dir = { cur.pPuck->entity->transform.dir.x,cur.pPuck->entity->transform.dir.z};
 	XMFLOAT2 pos = {cur.pPuck->entity->transform.pos.x, cur.pPuck->entity->transform.pos.z};
-	float radius = cur.pPuck->entity->sphere.radius;
+	float radius = cur.puckSize;
 
 	XMFLOAT2 min = cur.pPuck->min;
 	XMFLOAT2 max = cur.pPuck->max;
