@@ -26,7 +26,7 @@ static const int SCORE_HALF_W = 256;
 
 void GameScene::score(bool _positif) {
 
-	m_puck.entity->transform.pos = { 0, 0.7f, -1.f };
+	m_puck.entity->transform.pos = { 0, 0.7f, 0.f };
 	m_puck.velocity = {0, 0 };
 
 	//confetie/particule
@@ -34,7 +34,7 @@ void GameScene::score(bool _positif) {
 
 
 	setEnemy<Pablo>();
-	m_playershuffle->transform.pos = { 0, 0.7f, 0.f };
+	m_playershuffle->transform.pos = { 0, 0.7f, -1.f };
 
 }
 
