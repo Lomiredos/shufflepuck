@@ -52,10 +52,10 @@ void GameScene::OnStart()
 	m_mesh["WhiteCylinder"].CreateCylinder(0.1f, 0.35f, 32, true, true, CPU_WHITE);
 	m_mesh["GreenCylinder"].CreateCylinder(0.1f, 0.2f, 32, true, true, CPU_GREEN);
 
-	createRoundedBox(m_mesh["Table"], 1.5f, 0.5f, 2.5f, m_tableCornerRadius, 8, CPU_WHITE);
+	createRoundedBox(m_meshs["Table"], 1.5f, 0.5f, 2.5f, m_tableCornerRadius, 8, CPU_WHITE);
 
 	cpu_entity* table = cpuEngine.CreateEntity();
-	table->pMesh = &m_mesh["Table"];
+	table->pMesh = &m_meshs["Table"];
 
 	m_tableTexture = new cpu_texture();
 	m_tableTexture->Load("../../assets/table.png");
@@ -70,7 +70,7 @@ void GameScene::OnStart()
 
 
 	m_scorePanel = cpuEngine.CreateEntity();
-	m_scorePanel->pMesh = &m_mesh["WhiteCube"];
+	m_scorePanel->pMesh = &m_meshs["WhiteCube"];
 
 	m_scorePanel->transform.sca.x = 1.f;
 	m_scorePanel->transform.sca.y = 2.5f;
@@ -81,7 +81,7 @@ void GameScene::OnStart()
 	m_scorePanel->transform.SetYPR(0.3f, 0, 0.3f);
 	
 	cpu_entity* outScorePanel = cpuEngine.CreateEntity();
-	outScorePanel->pMesh = &m_mesh["WhiteCube"];
+	outScorePanel->pMesh = &m_meshs["WhiteCube"];
 
 	outScorePanel->transform.sca.x = 1.0f;
 	outScorePanel->transform.sca.y = 2.6f;
@@ -94,11 +94,11 @@ void GameScene::OnStart()
 	
 
 	m_playershuffle = cpuEngine.CreateEntity();
-	m_playershuffle->pMesh = &m_mesh["WhiteCylinder"];
+	m_playershuffle->pMesh = &m_meshs["WhiteCylinder"];
 	m_playershuffle->transform.pos.y = 0.7f;
 
 	m_puck.entity = cpuEngine.CreateEntity();
-	m_puck.entity->pMesh = &m_mesh["GreenCylinder"];
+	m_puck.entity->pMesh = &m_meshs["GreenCylinder"];
 	m_puck.entity->transform.pos.y = 0.7f;
 	m_puck.entity->transform.pos.z = -1.f;
 	m_puck.setMinMax(m_min, m_max, m_tableCornerRadius);
@@ -150,12 +150,6 @@ bool GameScene::CollideCircle(shuffle* shuffle)
 	return Collide < Radius;
 }
 
-void GameScene::resetPos()
-{
-	if (cpuInput.IsDownPressed()) {
-		resetPos();
-	}
-}
 void GameScene::updateTime(const std::string& time)
 {
 	XMFLOAT3 white = { 1.f, 1.f, 1.f };

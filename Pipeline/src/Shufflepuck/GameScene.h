@@ -15,7 +15,7 @@ private:
 	cpu_font m_font;
 	cpu_font m_scoreFont;
 	
-	std::map<std::string, cpu_mesh> m_mesh;
+	std::map<std::string, cpu_mesh> m_meshs;
 
 	Puck m_puck;
 	shuffle* m_playershuffle = nullptr;
@@ -49,7 +49,7 @@ private:
 	void setEnemy() {
 		if (m_enemyShuffle == nullptr) {
 			m_enemyShuffle = cpuEngine.CreateEntity();
-			m_enemyShuffle->pMesh = &m_mesh["WhiteCylinder"];
+			m_enemyShuffle->pMesh = &m_meshs["WhiteCylinder"];
 		}
 
 		m_enemyShuffle->transform.pos.x = 0.f;
