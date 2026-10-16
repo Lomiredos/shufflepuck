@@ -26,10 +26,15 @@ static const int SCORE_HALF_W = 256;
 
 void GameScene::score(bool _positif) {
 
+	m_puck.entity->transform.pos = { 0, 0.7f, -1.f };
+	m_puck.velocity = {0, 0 };
+
 	//confetie/particule
-	//reset pos puck
-	//reset stat enemy
-	//reset pos player
+	
+
+
+	setEnemy<Pablo>();
+	m_playershuffle->transform.pos = { 0, 0.7f, 0.f };
 
 }
 
@@ -130,7 +135,7 @@ void GameScene::OnStart()
 	m_scorePanel->pMaterial = &m_scoreMaterial;
 
 	updateTime("00:00");
-	updateName("PABLO", "GUESS");
+	updateName("GUESS", "PABLO");
 	updateScore(0, 0);
 
 }
