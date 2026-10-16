@@ -13,7 +13,7 @@ public:
 
 	Puck* pPuck = nullptr;
 	
-	float speed = 2.f;
+	float speed = 5.f;
 	cpu_fsm<Pablo>* GetFSM() const { return m_pFSM; }
 
 

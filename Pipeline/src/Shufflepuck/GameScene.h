@@ -59,8 +59,7 @@ private:
 			delete(m_actualEnemy);
 		m_actualEnemy = new T(m_enemyShuffle);
 		static_cast<T*>(m_actualEnemy)->GetFSM()->ToState(0, (void*)(&m_puck));
-		m_enemyShuffle->transform.sca.x = m_actualEnemy->puckSize / 0.2f;
-		m_enemyShuffle->transform.sca.z = m_actualEnemy->puckSize / 0.2f;
+	
 	}
 
 

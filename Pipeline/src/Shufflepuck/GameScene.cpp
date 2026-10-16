@@ -49,7 +49,7 @@ void GameScene::OnStart()
 	m_mesh["RedCube"].CreateCube(0.5f, CPU_RED);
 	m_mesh["BlueCube"].CreateCube(0.5f, CPU_BLUE);
 	m_mesh["WhiteCube"].CreateCube(0.5f, CPU_WHITE);
-	m_mesh["WhiteCylinder"].CreateCylinder(0.1f, 0.2f, 32, true, true, CPU_WHITE);
+	m_mesh["WhiteCylinder"].CreateCylinder(0.1f, 0.35f, 32, true, true, CPU_WHITE);
 	m_mesh["GreenCylinder"].CreateCylinder(0.1f, 0.2f, 32, true, true, CPU_GREEN);
 
 	createRoundedBox(m_mesh["Table"], 1.5f, 0.5f, 2.5f, m_tableCornerRadius, 8, CPU_WHITE);
@@ -215,6 +215,15 @@ void GameScene::OnUpdate()
 	m_playershuffle->transform.pos.z = shufflePos.y;
 	
 	if (CollideCircle(m_playershuffle))
+	{
+		float dif = Radius - Collide;
+		m_puck.entity->transform.pos.x += dif * dirSP.x;
+		m_puck.entity->transform.pos.z += dif * dirSP.y;
+		m_puck.velocity = { dirSP.x, dirSP.y };
+		m_puck.speed += dif * 25;
+	}
+
+	if (CollideCircle(m_enemyShuffle))
 	{
 		float dif = Radius - Collide;
 		m_puck.entity->transform.pos.x += dif * dirSP.x;

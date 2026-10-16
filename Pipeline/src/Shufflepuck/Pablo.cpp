@@ -80,14 +80,14 @@ void StatePabloGlobal::OnExecute(Pablo& cur) {
 
 	if (cur.pPuck == nullptr) return;
 
-	if (cur.pPuck->getRatioZ() > 0.7f && (cur.pPuck->getVelocity().y < AN_OBJECTIVE_VALUE || cur.pPuck->getVelocity().x > 0))
+	if (cur.pPuck->getRatioZ() > 0.5f && (cur.pPuck->getVelocity().y < AN_OBJECTIVE_VALUE || cur.pPuck->getVelocity().x > 0))
 	{
 		cur.GetFSM()->ToState(CPU_ID(StatePabloAttack));
 		return;
 	}
 
 
-	if (cur.pPuck->getRatioZ() > 0.7f && (cur.pPuck->getVelocity().y > AN_OBJECTIVE_VALUE || cur.pPuck->getVelocity().x > 0))
+	if (cur.pPuck->getRatioZ() > 0.5f && (cur.pPuck->getVelocity().y > AN_OBJECTIVE_VALUE || cur.pPuck->getVelocity().x > 0))
 	{
 		cur.GetFSM()->ToState(CPU_ID(StatePabloControl));
 		return;
