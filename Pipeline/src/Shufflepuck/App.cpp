@@ -66,8 +66,6 @@ void App::OnStart()
 void App::OnUpdate()
 {
 
-	float dt = cpuTime.delta;
-
 	m_sceneManager.OnUpdate();
 
 }

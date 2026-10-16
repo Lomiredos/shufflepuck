@@ -20,6 +20,7 @@ struct Puck : public myEntity {
     XMFLOAT2 min;
     XMFLOAT2 max;
     float cornerRadius = 0.f;
+    float goalHalfWidth = 0.f;
 
 
     float speed = 1.f;
@@ -33,7 +34,8 @@ struct Puck : public myEntity {
     XMFLOAT2 getVelocity() const;
 
 
-    void setMinMax(const XMFLOAT2& _min, const XMFLOAT2& _max, float _cornerRadius = 0.f);
+    void setMinMax(const XMFLOAT2& _min, const XMFLOAT2& _max, float _cornerRadius = 0.f, float _goalHalfWidth = 0.f);
+    GoalInfo constrain();
     GoalInfo update();
 
 };

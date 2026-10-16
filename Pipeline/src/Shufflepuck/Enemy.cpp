@@ -31,6 +31,4 @@ void Enemy::Destroy()
 
 void Enemy::Update()
 {
-	float dt = cpuTime.delta;
-
 }

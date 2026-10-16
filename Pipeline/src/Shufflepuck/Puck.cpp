@@ -2,6 +2,9 @@
 #include "Puck.h"
 #include "MeshUtils.h"
 
+static constexpr float FRICTION_PER_FRAME = 0.99f;
+static constexpr float FRICTION_REFERENCE_FPS = 60.f;
+
 float Puck::getPosX() const
 {
 	return entity->transform.pos.x;
@@ -14,37 +17,34 @@ float Puck::getPosZ() const
 
 float Puck::getRatioX()
 {
-	float lenght = max.x - min.x;
+	float length = max.x - min.x;
 
-	return (getPosX() + lenght / 2 ) /lenght;
+	return (getPosX() - min.x) / length;
 }
 
 float Puck::getRatioZ()
 {
-	float lenght = max.y - min.y;
+	float length = max.y - min.y;
 
-	return (getPosZ() + lenght / 2 ) / lenght;
+	return (getPosZ() - min.y) / length;
 }
 
 XMFLOAT2 Puck::getVelocity() const
 {
-	return dir;
+	return { dir.x * speed, dir.y * speed };
 }
 
-void Puck::setMinMax(const XMFLOAT2& _min, const XMFLOAT2& _max, float _cornerRadius) {
+void Puck::setMinMax(const XMFLOAT2& _min, const XMFLOAT2& _max, float _cornerRadius, float _goalHalfWidth) {
 	min = _min;
 	max = _max;
 	cornerRadius = _cornerRadius;
+	goalHalfWidth = _goalHalfWidth;
 }
 
-GoalInfo Puck::update() {
-	float dt = cpuTime.delta;
-
-	entity->transform.pos.x += dir.x*dt * speed;
-	entity->transform.pos.z += dir.y * dt * speed;
-
+GoalInfo Puck::constrain() {
 	// but que si on touche le plat
-	bool inGoalWidth = entity->transform.pos.x >= min.x + cornerRadius && entity->transform.pos.x <= max.x - cornerRadius;
+	float goalCenter = (min.x + max.x) * 0.5f;
+	bool inGoalWidth = fabsf(entity->transform.pos.x - goalCenter) <= goalHalfWidth - m_size;
 	if (inGoalWidth) {
 		if (entity->transform.pos.z - m_size <= min.y && dir.y < 0) {
 			return GoalInfo::Player;
@@ -67,13 +67,22 @@ GoalInfo Puck::update() {
 		}
 	}
 
-	speed *= 0.99f;
-	
-	if (speed <= 0.001f) speed = 0.f;
-	
 	return GoalInfo::None;
 }
 
+GoalInfo Puck::update() {
+	float dt = cpuTime.delta;
 
+	entity->transform.pos.x += dir.x * dt * speed;
+	entity->transform.pos.z += dir.y * dt * speed;
 
+	GoalInfo info = constrain();
+	if (info != GoalInfo::None)
+		return info;
 
+	speed *= powf(FRICTION_PER_FRAME, dt * FRICTION_REFERENCE_FPS);
+
+	if (speed <= 0.001f) speed = 0.f;
+
+	return GoalInfo::None;
+}
