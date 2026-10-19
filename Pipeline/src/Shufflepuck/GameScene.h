@@ -37,13 +37,17 @@ private:
 	shuffle* m_enemyShuffle = nullptr;
 
 	cpu_entity* m_scorePanel = nullptr;
+	cpu_entity* House = nullptr;
+	cpu_entity* table = nullptr;
 
 	cpu_texture* m_emptyTexture = nullptr;
 	cpu_texture* m_tableTexture = nullptr;
 	cpu_texture* m_scoreTexture = nullptr;
+	cpu_texture* m_houseTexture = nullptr;
 
 	cpu_material m_scoreMaterial;
 	cpu_material m_tableMaterial;
+	cpu_material m_houseMaterial;
 
 	cpu_light m_light;
 
@@ -95,6 +99,8 @@ private:
 	void updateTime(const std::string& time);
 	void SetColor(float r, float g, float b, float r1, float g1, float b1, cpu_particle_emitter* emitter);
 	void score(bool _playerConceded);
+
+	void CreateWorld();
 
 public:
 	void OnStart() override;
