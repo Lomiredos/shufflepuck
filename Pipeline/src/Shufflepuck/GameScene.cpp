@@ -61,11 +61,6 @@ static const float GOAL_RUMBLE_SCORED = 0.5f;
 static const float GOAL_RUMBLE_DURATION = 0.4f;
 
 
-
-	if (_positif)
-		SetColor(0, 0, 0, 255, 0, 0, m_pParticle);
-	else
-		SetColor(0, 0, 255, 0, 255, 0, m_pParticle);
 std::optional<SweepHit> SweepCircleCircle(const MovingCircle& _a, const MovingCircle& _b) {
 
 
@@ -110,6 +105,14 @@ std::optional<SweepHit> SweepCircleCircle(const MovingCircle& _a, const MovingCi
 
 void GameScene::score(bool _playerConceded) {
 
+
+
+	if (_playerConceded)
+		SetColor(0, 0, 0, 255, 0, 0, m_pParticle);
+	else
+		SetColor(0, 0, 255, 0, 255, 0, m_pParticle);
+
+
 	m_puck.entity->transform.pos = { 0, 0.7f, _playerConceded ? -SERVE_DISTANCE : SERVE_DISTANCE };
 	m_puck.dir = {0, 0 };
 	m_puck.speed = 0.f;
@@ -118,8 +121,6 @@ void GameScene::score(bool _playerConceded) {
 
 
 	m_pParticle->active = true;
-	m_puck.entity->transform.pos = { 0, 0.7f, 1.f * _positif ? -1.f : 1.f };
-	m_puck.velocity = { 0, 0 };
 
 	setEnemy<Pablo>();
 	m_playershuffle->transform.pos = { 0, 0.7f, -2.f };
@@ -462,7 +463,8 @@ void GameScene::OnUpdate()
 			m_pParticle->active = false;
 	}
 
-	if (info == GoalInfo::None) return;
+
+	
 	XMFLOAT2 puckNewPos = { m_puck.getPosX(), m_puck.getPosZ() };
 
 	MovingCircle puck{ puckLastPos, puckNewPos, m_puck.m_size };

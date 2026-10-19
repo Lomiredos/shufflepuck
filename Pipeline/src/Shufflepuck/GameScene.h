@@ -93,7 +93,6 @@ private:
 	void updateName(const std::string& _leftName, const std::string& _rightName);
 	void updateScore(int leftScore, int rightScore);
 	void updateTime(const std::string& time);
-	void score(bool _positif);
 	void SetColor(float r, float g, float b, float r1, float g1, float b1, cpu_particle_emitter* emitter);
 	void score(bool _playerConceded);
 
