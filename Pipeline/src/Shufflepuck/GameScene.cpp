@@ -133,15 +133,15 @@ void GameScene::score(bool _playerConceded) {
 void GameScene::CreateWorld()
 {
 	House = cpuEngine.CreateEntity();
-	House->pMesh = &m_meshes["RoundTable"];
-	House->transform.pos = {-100.f, 0.f, -100.f};
-	House->transform.sca = { 1.f, 1.f, 1.f };
+	House->pMesh = &m_meshes["House"];
+	House->transform.pos = {28.f, -5.6f, -25.f};
+	House->transform.sca = { 3.f, 3.f, 3.f };
 	m_houseMaterial.pTexture = m_houseTexture;
 	House->pMaterial = &m_houseMaterial;
+	House->transform.LookAt(House->transform.pos.x,House->transform.pos.y,House->transform.pos.z - 1.f);
 	//House->pMaterial->color = { 0.0f, 0.0f, 255.0f };
 
 }
-
 void GameScene::SetColor(float r, float g, float b, float r1, float g1, float b1, cpu_particle_emitter* emitter)
 {
 	emitter->colorMin = { r, g, b };
@@ -160,7 +160,7 @@ void GameScene::OnStart()
 	m_meshes["WhiteCube"].CreateCube(0.5f, CPU_WHITE);
 	m_meshes["WhiteCylinder"].CreateCylinder(0.1f, m_shuffleRadius, 32, true, true, CPU_WHITE);
 	m_meshes["GreenCylinder"].CreateCylinder(0.1f, m_puck.m_size, 32, true, true, CPU_GREEN);
-	m_meshes["RoundTable"].LoadObj("../../assets/Obj/Proto.obj");
+	m_meshes["House"].LoadObj("../../assets/Obj/Proto.obj");
 	
 	CreateWorld();
 
@@ -228,8 +228,8 @@ void GameScene::OnStart()
 
 	//Camera
 	cpuEngine.GetCamera()->transform.pos.x = 0.0f;
-	cpuEngine.GetCamera()->transform.pos.y = 12.2f;
-	cpuEngine.GetCamera()->transform.pos.z = -16.0f;
+	cpuEngine.GetCamera()->transform.pos.y = 10.2f;
+	cpuEngine.GetCamera()->transform.pos.z = -14.0f;
 	cpuEngine.GetCamera()->transform.LookAt(0.0f, 0.0f, 0.0f);
 
 	//Color
@@ -456,16 +456,21 @@ void GameScene::OnUpdate()
 	m_actualEnemy->pshuffle->transform.pos.x = actualEnemyPos.x;
 	m_actualEnemy->pshuffle->transform.pos.z = actualEnemyPos.y;
 
-
-	if (cpuInput.IsDown()) {
-		cpuEngine.GetCamera()->transform.pos.x = House->transform.pos.x;
-		cpuEngine.GetCamera()->transform.pos.y = House->transform.pos.y + 30;
-		cpuEngine.GetCamera()->transform.pos.z = House->transform.pos.z - 25;
-		//cpuEngine.GetCamera()->transform.LookAt(table->transform.pos.x, table->transform.pos.y, table->transform.pos.z);
+	if (cpuInput.IsUp()) {
+		cpuEngine.GetCamera()->transform.pos.z += 0.1f;
 	}
 
+	if (cpuInput.IsDown()) {
+		cpuEngine.GetCamera()->transform.pos.z += -0.1f;
+	}
 
+	if(cpuInput.IsLeft()){
+		cpuEngine.GetCamera()->transform.pos.x += -0.1f;
+	}
 
+	if (cpuInput.IsRight()) {
+		cpuEngine.GetCamera()->transform.pos.x += 0.1f;
+	}
 
 	XMFLOAT2 enemyVelocity = { 0.f, 0.f };
 	if (dt > epsilon)
