@@ -2,6 +2,7 @@
 #include "GameScene.h"
 #include "Pablo.h"
 #include "MeshUtils.h"
+#include <optional>
 
 static void fillRect(cpu_texture* pTexture, int x, int y, int w, int h)
 {
@@ -20,16 +21,101 @@ static void fillRect(cpu_texture* pTexture, int x, int y, int w, int h)
 	}
 }
 
+static void fillEllipse(cpu_texture* pTexture, float centerX, float centerY, float radiusX, float radiusY, byte r, byte g, byte b)
+{
+	if (pTexture->bgra == nullptr || radiusX <= 0.f || radiusY <= 0.f) return;
+
+	int x0 = std::max((int)floorf(centerX - radiusX), 0);
+	int x1 = std::min((int)ceilf(centerX + radiusX) + 1, pTexture->width);
+	int y0 = std::max((int)floorf(centerY - radiusY), 0);
+	int y1 = std::min((int)ceilf(centerY + radiusY) + 1, pTexture->height);
+	for (int py = y0; py < y1; ++py)
+	{
+		float dy = (py + 0.5f - centerY) / radiusY;
+		for (int px = x0; px < x1; ++px)
+		{
+			float dx = (px + 0.5f - centerX) / radiusX;
+			if (dx * dx + dy * dy > 1.f) continue;
+			byte* p = &pTexture->bgra[(py * pTexture->width + px) * 4];
+			p[0] = b;
+			p[1] = g;
+			p[2] = r;
+			p[3] = 255;
+		}
+	}
+}
+
 static const int SCORE_MARGIN = 8;
 static const int SCORE_HALF_W = 256;
+static const float epsilon = 1e-6f;
+static const float RESTITUTION = 0.9f;
+static const float PLAYER_VELOCITY_SMOOTHING = 30.f;
+static const float SERVE_DISTANCE = 0.75f;
+static const float PLAYER_START_Z = -2.f;
+static const float PAD_SPEED = 6.f;
+static const float BOOST_MULTIPLIER = 2.5f;
+static const float BOOST_DURATION = 0.2f;
+static const float BOOST_COOLDOWN = 0.6f;
+static const float GOAL_RUMBLE_CONCEDED = 1.f;
+static const float GOAL_RUMBLE_SCORED = 0.5f;
+static const float GOAL_RUMBLE_DURATION = 0.4f;
 
 
-void GameScene::score(bool _positif) {
 
 	if (_positif)
 		SetColor(0, 0, 0, 255, 0, 0, m_pParticle);
 	else
 		SetColor(0, 0, 255, 0, 255, 0, m_pParticle);
+std::optional<SweepHit> SweepCircleCircle(const MovingCircle& _a, const MovingCircle& _b) {
+
+
+	XMVECTOR P0; // position de depart de _a - pos de depart de _b
+	P0 = XMVectorSubtract(XMLoadFloat2(&_a.lastPos), XMLoadFloat2(&_b.lastPos));
+
+	XMVECTOR D; // deplacement relatif
+	{
+		XMVECTOR Da; // deplacement A
+		XMVECTOR Db; // deplacement B
+		Da = XMVectorSubtract(XMLoadFloat2(&_a.newPos), XMLoadFloat2(&_a.lastPos));
+		Db = XMVectorSubtract(XMLoadFloat2(&_b.newPos), XMLoadFloat2(&_b.lastPos));
+
+		D = XMVectorSubtract(Da, Db);
+	}
+	float R = _a.radius + _b.radius; //somme de rayons
+
+
+	float a = XMVectorGetX(XMVector2LengthSq(D));
+	float b = 2.0f * XMVectorGetX(XMVector2Dot(P0, D));
+	float c = XMVectorGetX(XMVector2LengthSq(P0)) - R * R;
+
+	if (a < epsilon) return std::nullopt;
+	if (c <= 0.0f)   return std::nullopt;
+
+	float delta = b * b - 4.0f * a * c;
+	if (delta < 0.0f) return std::nullopt;
+
+	float t = (-b - std::sqrt(delta)) / (2.0f * a);
+	if (t < 0.0f || t > 1.0f) return std::nullopt;
+
+
+	XMVECTOR BtoA = XMVectorMultiplyAdd(D, XMVectorReplicate(t), P0);
+	XMVECTOR n = XMVector2Normalize(XMVectorNegate(BtoA));
+
+	SweepHit hit;
+	hit.t = t;
+	XMStoreFloat2(&hit.normal, n);
+	return hit;
+
+}
+
+void GameScene::score(bool _playerConceded) {
+
+	m_puck.entity->transform.pos = { 0, 0.7f, _playerConceded ? -SERVE_DISTANCE : SERVE_DISTANCE };
+	m_puck.dir = {0, 0 };
+	m_puck.speed = 0.f;
+
+	//confettis/particules
+
 
 	m_pParticle->active = true;
 	m_puck.entity->transform.pos = { 0, 0.7f, 1.f * _positif ? -1.f : 1.f };
@@ -37,6 +123,9 @@ void GameScene::score(bool _positif) {
 
 	setEnemy<Pablo>();
 	m_playershuffle->transform.pos = { 0, 0.7f, -2.f };
+	m_playershuffle->transform.pos = { 0, 0.7f, PLAYER_START_Z };
+	m_playerVelocity = { 0.f, 0.f };
+	m_boostTimer = 0.f;
 
 }
 
@@ -52,16 +141,20 @@ void GameScene::OnStart()
 	//Font
 	m_font.Create(cpuDevice.GetHeight() <= 512 ? 14 : 28);
 
-	m_meshs["RedCube"].CreateCube(0.5f, CPU_RED);
-	m_meshs["BlueCube"].CreateCube(0.5f, CPU_BLUE);
-	m_meshs["WhiteCube"].CreateCube(0.5f, CPU_WHITE);
-	m_meshs["WhiteCylinder"].CreateCylinder(0.1f, 0.35f, 32, true, true, CPU_WHITE);
-	m_meshs["GreenCylinder"].CreateCylinder(0.1f, 0.2f, 32, true, true, CPU_GREEN);
 
-	createRoundedBox(m_meshs["Table"], 1.5f, 0.5f, 2.5f, m_tableCornerRadius, 8, CPU_WHITE);
+	m_meshes["RedCube"].CreateCube(0.5f, CPU_RED);
+	m_meshes["BlueCube"].CreateCube(0.5f, CPU_BLUE);
+	m_meshes["WhiteCube"].CreateCube(0.5f, CPU_WHITE);
+	m_meshes["WhiteCylinder"].CreateCylinder(0.1f, m_shuffleRadius, 32, true, true, CPU_WHITE);
+	m_meshes["GreenCylinder"].CreateCylinder(0.1f, m_puck.m_size, 32, true, true, CPU_GREEN);
+
+
+	float TableSizeX = 4.5f;
+	float TableSizeZ = 7.5f;
+	createRoundedBox(m_meshes["Table"], TableSizeX, 0.5f, TableSizeZ, m_tableCornerRadius, 8, CPU_WHITE);
 
 	cpu_entity* table = cpuEngine.CreateEntity();
-	table->pMesh = &m_meshs["Table"];
+	table->pMesh = &m_meshes["Table"];
 
 	m_tableTexture = new cpu_texture();
 	m_tableTexture->Load("../../assets/table.png");
@@ -69,50 +162,57 @@ void GameScene::OnStart()
 	m_tableMaterial.pTexture = m_tableTexture;
 	table->pMaterial = &m_tableMaterial;
 
-	//scale de la table / 2
-	m_min = { -1.5f, -2.5f };
-	m_max = { 1.5f, 2.5f };
+	//scale de la table +-
+	m_min = { -TableSizeX, -TableSizeZ };
+	m_max = { TableSizeX, TableSizeZ };
+
+	float goalMarkRadiusX = m_goalHalfWidth / (m_max.x - m_min.x) * m_tableTexture->width;
+	float goalMarkRadiusY = m_goalMarkDepth / (m_max.y - m_min.y) * m_tableTexture->height;
+	fillEllipse(m_tableTexture, m_tableTexture->width * 0.5f, 0.f, goalMarkRadiusX, goalMarkRadiusY, 255, 0, 0);
+	fillEllipse(m_tableTexture, m_tableTexture->width * 0.5f, (float)m_tableTexture->height, goalMarkRadiusX, goalMarkRadiusY, 255, 0, 0);
 
 
 
 	m_scorePanel = cpuEngine.CreateEntity();
-	m_scorePanel->pMesh = &m_meshs["WhiteCube"];
+	m_scorePanel->pMesh = &m_meshes["WhiteCube"];
 
 	m_scorePanel->transform.sca.x = 1.f;
 	m_scorePanel->transform.sca.y = 2.5f;
 	m_scorePanel->transform.sca.z = 4.5f;
 
-	m_scorePanel->transform.pos.x = -3.f;
+	m_scorePanel->transform.pos.x = -7.f;
 	m_scorePanel->transform.pos.y = 1.75f;
-	m_scorePanel->transform.SetYPR(0.3f, 0, 0.3f);
+	m_scorePanel->transform.SetYPR(0.4f, 0, 0.3f);
 
 	cpu_entity* outScorePanel = cpuEngine.CreateEntity();
-	outScorePanel->pMesh = &m_meshs["WhiteCube"];
+	outScorePanel->pMesh = &m_meshes["WhiteCube"];
 
-	outScorePanel->transform.sca.x = 1.0f;
-	outScorePanel->transform.sca.y = 2.6f;
-	outScorePanel->transform.sca.z = 4.6f;
+	outScorePanel->transform.sca.x = 1.f;
+	outScorePanel->transform.sca.y = m_scorePanel->transform.sca.y + 0.1f;
+	outScorePanel->transform.sca.z = m_scorePanel->transform.sca.z + 0.1f;
 
-	outScorePanel->transform.pos.x = -3.1f;
-	outScorePanel->transform.pos.y = 1.75f;
-	outScorePanel->transform.SetYPR(0.3f, 0, 0.3f);
+	outScorePanel->transform.pos.x = m_scorePanel->transform.pos.x - 0.1f;
+	outScorePanel->transform.pos.y = m_scorePanel->transform.pos.y;
+	outScorePanel->transform.SetYPR(0.4f, 0, 0.3f);
 
 
-
+	m_light.ambient = 0.5f;
+	cpuDevice.SetLight(&m_light);
 	m_playershuffle = cpuEngine.CreateEntity();
-	m_playershuffle->pMesh = &m_meshs["WhiteCylinder"];
+	m_playershuffle->pMesh = &m_meshes["WhiteCylinder"];
 	m_playershuffle->transform.pos.y = 0.7f;
+	m_playershuffle->transform.pos.z = PLAYER_START_Z;
 
 	m_puck.entity = cpuEngine.CreateEntity();
-	m_puck.entity->pMesh = &m_meshs["GreenCylinder"];
+	m_puck.entity->pMesh = &m_meshes["GreenCylinder"];
 	m_puck.entity->transform.pos.y = 0.7f;
-	m_puck.entity->transform.pos.z = -1.f;
-	m_puck.setMinMax(m_min, m_max, m_tableCornerRadius);
+	m_puck.entity->transform.pos.z = -SERVE_DISTANCE;
+	m_puck.setMinMax(m_min, m_max, m_tableCornerRadius, m_goalHalfWidth);
 
 	//Camera
 	cpuEngine.GetCamera()->transform.pos.x = 0.0f;
-	cpuEngine.GetCamera()->transform.pos.y = 6.2f;
-	cpuEngine.GetCamera()->transform.pos.z = -7.0f;
+	cpuEngine.GetCamera()->transform.pos.y = 12.2f;
+	cpuEngine.GetCamera()->transform.pos.z = -16.0f;
 	cpuEngine.GetCamera()->transform.LookAt(0.0f, 0.0f, 0.0f);
 
 	//Color
@@ -123,6 +223,7 @@ void GameScene::OnStart()
 	//hide cursor
 	m_emptyTexture = new cpu_texture();
 	cpuEngine.SetCursor(m_emptyTexture);
+	resetMouse();
 
 	setEnemy<Pablo>();
 
@@ -141,7 +242,7 @@ void GameScene::OnStart()
 	m_scorePanel->pMaterial = &m_scoreMaterial;
 
 	updateTime("00:00");
-	updateName("GUESS", "PABLO");
+	updateName("PABLO", "GUEST");
 	updateScore(0, 0);
 
 	//Particle
@@ -159,14 +260,117 @@ void GameScene::OnStart()
 
 }
 
-bool GameScene::CollideCircle(shuffle* shuffle)
+void GameScene::resetMouse()
 {
-	XMFLOAT2 pos = { shuffle->transform.pos.x, shuffle->transform.pos.z };
-	dirSP = { posPuck.x - pos.x, posPuck.y - pos.y };
-	Collide = sqrt((dirSP.x) * (dirSP.x) + (dirSP.y) * (dirSP.y));
-	Radius = m_puck.m_size + 0.35f;
+	XMFLOAT2 center = { cpuDevice.GetWidth() * 0.5f, cpuDevice.GetHeight() * 0.5f };
+	cpuEngine.SetCursor(center);
+	cpuEngine.GetCursor(m_lastMousePos);
+}
 
-	return Collide < Radius;
+XMFLOAT2 GameScene::gamepadMovement(float dt)
+{
+	XMFLOAT2 stick = cpuInput.xi.GetLeftStick();
+	float stickLength = sqrtf(stick.x * stick.x + stick.y * stick.y);
+	if (stickLength > 1.f)
+	{
+		stick.x /= stickLength;
+		stick.y /= stickLength;
+		stickLength = 1.f;
+	}
+
+	m_boostTimer = std::max(0.f, m_boostTimer - dt);
+	m_boostCooldown = std::max(0.f, m_boostCooldown - dt);
+
+	bool boostPressed = cpuInput.xi.IsButtonPressed(CPU_XINPUT_A) || cpuInput.xi.IsButtonPressed(CPU_XINPUT_B);
+	if (boostPressed && m_boostCooldown <= 0.f)
+	{
+		m_boostDir = { 0.f, 1.f };
+		m_boostTimer = BOOST_DURATION;
+		m_boostCooldown = BOOST_COOLDOWN;
+	}
+
+	if (m_boostTimer > 0.f)
+	{
+		if (stickLength > epsilon)
+			m_boostDir = { stick.x / stickLength, stick.y / stickLength };
+		float boostStep = PAD_SPEED * BOOST_MULTIPLIER * dt;
+		return { m_boostDir.x * boostStep, -m_boostDir.y * boostStep };
+	}
+
+	return { stick.x * PAD_SPEED * dt, -stick.y * PAD_SPEED * dt };
+}
+
+void GameScene::constrainShuffle(XMFLOAT2& pos, bool playerSide) const
+{
+	float middle = (m_min.y + m_max.y) * 0.5f;
+	if (playerSide)
+		pos.y = std::min(pos.y, middle - m_shuffleRadius); // que la moitié du terrain
+	else
+		pos.y = std::max(pos.y, middle + m_shuffleRadius);
+	pushInsideRoundedRect(pos, m_min, m_max, m_tableCornerRadius, m_shuffleRadius);
+}
+
+GoalInfo GameScene::resolvePuckCollision(MovingCircle& puck, const MovingCircle& other, const XMFLOAT2& otherVelocity, float dt)
+{
+	XMVECTOR n;
+	XMVECTOR contactPos;
+	float remainingTime = 0.0f;
+	bool swept = false;
+
+	if (std::optional<SweepHit> hit = SweepCircleCircle(puck, other); hit.has_value())
+	{
+		n = XMLoadFloat2(&hit->normal);
+		contactPos = XMVectorLerp(XMLoadFloat2(&puck.lastPos), XMLoadFloat2(&puck.newPos), hit->t);
+		remainingTime = (1.0f - hit->t) * dt;
+		swept = true;
+	}
+	else
+	{
+		XMVECTOR otherPos = XMLoadFloat2(&other.newPos);
+		XMVECTOR otherToPuck = XMVectorSubtract(XMLoadFloat2(&puck.newPos), otherPos);
+		float distance = XMVectorGetX(XMVector2Length(otherToPuck));
+		float R = puck.radius + other.radius;
+		if (distance >= R)
+			return GoalInfo::None;
+
+		if (distance > epsilon)
+			n = XMVectorScale(otherToPuck, -1.0f / distance);
+		else
+			n = XMVectorSet(0.f, other.newPos.y < 0.f ? -1.f : 1.f, 0.f, 0.f);
+		contactPos = XMVectorSubtract(otherPos, XMVectorScale(n, R));
+	}
+
+	XMVECTOR puckVel = XMVectorScale(XMLoadFloat2(&m_puck.dir), m_puck.speed);
+	XMVECTOR vRel = XMVectorSubtract(puckVel, XMLoadFloat2(&otherVelocity));
+
+	float vn = XMVectorGetX(XMVector2Dot(vRel, n));
+
+	if (swept && vn <= 0.0f) // les cercles se rapprochent si > 0, ils s'eloignent si < 0
+		return GoalInfo::None;
+
+	XMVECTOR newVel = puckVel;
+	if (vn > 0.0f)
+		newVel = XMVectorSubtract(puckVel, XMVectorScale(n, (1.0f + RESTITUTION) * vn));
+
+	XMFLOAT2 finalPos;
+	XMStoreFloat2(&finalPos, XMVectorMultiplyAdd(newVel, XMVectorReplicate(remainingTime), contactPos));
+	m_puck.entity->transform.pos.x = finalPos.x;
+	m_puck.entity->transform.pos.z = finalPos.y;
+
+	float newSpeed = XMVectorGetX(XMVector2Length(newVel));
+	if (newSpeed > epsilon)
+	{
+		m_puck.speed = newSpeed;
+		XMStoreFloat2(&m_puck.dir, XMVectorScale(newVel, 1.0f / newSpeed));
+	}
+	else
+	{
+		m_puck.speed = 0.0f;
+	}
+
+	GoalInfo info = m_puck.constrain();
+	puck.newPos = { m_puck.getPosX(), m_puck.getPosZ() };
+	return info;
 }
 
 void GameScene::updateTime(const std::string& time)
@@ -176,7 +380,7 @@ void GameScene::updateTime(const std::string& time)
 	drawTextInRect(m_scoreTexture, &m_scoreFont, time.c_str(), SCORE_MARGIN, SCORE_MARGIN, m_scoreTexture->width - 2 * SCORE_MARGIN, 88, CPU_TEXT_CENTER, &white);
 }
 
-void GameScene::updateName(const std::string& _rightName, const std::string& _leftName)
+void GameScene::updateName(const std::string& _leftName, const std::string& _rightName)
 {
 	XMFLOAT3 yellow = { 1.f, 1.f, 0.f };
 	fillRect(m_scoreTexture, 0, 96, m_scoreTexture->width, 56);
@@ -196,12 +400,12 @@ void GameScene::OnUpdate()
 {
 	float dt = cpuTime.delta;
 
-	posPuck = { m_puck.entity->transform.pos.x, m_puck.entity->transform.pos.z };
-
 	m_count += dt;
-	if (m_count > 1) {
-		m_count -= 1;
-		m_second++;
+	if (m_count >= 1.f) {
+		while (m_count >= 1.f) {
+			m_count -= 1.f;
+			m_second++;
+		}
 		int minutes = m_second / 60;
 		std::string data = minutes < 10 ? "0" + std::to_string(minutes) : std::to_string(minutes);
 		data += ":";
@@ -215,35 +419,39 @@ void GameScene::OnUpdate()
 
 	XMFLOAT2 deltaMousePos;
 	DirectX::XMStoreFloat2(&deltaMousePos, XMLoadFloat2(&m_lastMousePos) - XMLoadFloat2(&mousePos));
-	m_lastMousePos = mousePos;
+	resetMouse();
 
+	float mouseSensitivity = (m_max.x - m_min.x) / cpuDevice.GetWidth();
+	deltaMousePos.x *= mouseSensitivity;
+	deltaMousePos.y *= mouseSensitivity;
 
-	deltaMousePos.x /= 100;
-	deltaMousePos.y /= 100;
+	XMFLOAT2 lastShufflePos = { m_playershuffle->transform.pos.x, m_playershuffle->transform.pos.z };
 
-	XMFLOAT2 shufflePos = { m_playershuffle->transform.pos.x - deltaMousePos.x, m_playershuffle->transform.pos.z + deltaMousePos.y };
-	shufflePos.y = std::min(shufflePos.y, (m_min.y + m_max.y) / 2); // que la moitier du terrain
-	pushInsideRoundedRect(shufflePos, m_min, m_max, m_tableCornerRadius, m_shuffleRadius);
+	XMFLOAT2 padMovement = gamepadMovement(dt);
+
+	XMFLOAT2 shufflePos = { m_playershuffle->transform.pos.x - deltaMousePos.x + padMovement.x, m_playershuffle->transform.pos.z + deltaMousePos.y + padMovement.y };
+	constrainShuffle(shufflePos, true);
 	m_playershuffle->transform.pos.x = shufflePos.x;
 	m_playershuffle->transform.pos.z = shufflePos.y;
 
-	if (CollideCircle(m_playershuffle))
+	XMFLOAT2 actualEnemyPos = { m_actualEnemy->pshuffle->transform.pos.x, m_actualEnemy->pshuffle->transform.pos.z };
+	constrainShuffle(actualEnemyPos, false);
+	m_actualEnemy->pshuffle->transform.pos.x = actualEnemyPos.x;
+	m_actualEnemy->pshuffle->transform.pos.z = actualEnemyPos.y;
+
+	XMFLOAT2 enemyVelocity = { 0.f, 0.f };
+	if (dt > epsilon)
 	{
-		float dif = Radius - Collide;
-		m_puck.entity->transform.pos.x += dif * dirSP.x;
-		m_puck.entity->transform.pos.z += dif * dirSP.y;
-		m_puck.velocity = { dirSP.x, dirSP.y };
-		m_puck.speed += dif * 25;
+		XMFLOAT2 instantVelocity = { (shufflePos.x - lastShufflePos.x) / dt, (shufflePos.y - lastShufflePos.y) / dt };
+		float smoothing = 1.f - expf(-PLAYER_VELOCITY_SMOOTHING * dt);
+		m_playerVelocity.x += (instantVelocity.x - m_playerVelocity.x) * smoothing;
+		m_playerVelocity.y += (instantVelocity.y - m_playerVelocity.y) * smoothing;
+
+		enemyVelocity = { (actualEnemyPos.x - m_lastEnemyPos.x) / dt, (actualEnemyPos.y - m_lastEnemyPos.y) / dt };
 	}
 
-	if (CollideCircle(m_enemyShuffle))
-	{
-		float dif = Radius - Collide;
-		m_puck.entity->transform.pos.x += dif * dirSP.x;
-		m_puck.entity->transform.pos.z += dif * dirSP.y;
-		m_puck.velocity = { dirSP.x, dirSP.y };
-		m_puck.speed += dif * 25;
-	}
+
+	XMFLOAT2 puckLastPos = { m_puck.getPosX(), m_puck.getPosZ() };
 
 	GoalInfo info = m_puck.update();
 
@@ -255,6 +463,20 @@ void GameScene::OnUpdate()
 	}
 
 	if (info == GoalInfo::None) return;
+	XMFLOAT2 puckNewPos = { m_puck.getPosX(), m_puck.getPosZ() };
+
+	MovingCircle puck{ puckLastPos, puckNewPos, m_puck.m_size };
+	MovingCircle player{ lastShufflePos, shufflePos, m_shuffleRadius };
+	MovingCircle enemy{ m_lastEnemyPos, actualEnemyPos, m_shuffleRadius };
+
+	if (info == GoalInfo::None)
+		info = resolvePuckCollision(puck, player, m_playerVelocity, dt);
+	if (info == GoalInfo::None)
+		info = resolvePuckCollision(puck, enemy, enemyVelocity, dt);
+
+
+	m_lastEnemyPos = actualEnemyPos;
+	if (info == GoalInfo::None || info == GoalInfo::Count) return;
 
 	if (info == GoalInfo::Player) {
 		m_scores.first++;
@@ -265,6 +487,9 @@ void GameScene::OnUpdate()
 	updateScore(m_scores.first, m_scores.second);
 
 	timer = 1.f;
+	float rumble = info == GoalInfo::Player ? GOAL_RUMBLE_CONCEDED : GOAL_RUMBLE_SCORED;
+	cpuInput.xi.ForceFeedback(rumble, rumble, GOAL_RUMBLE_DURATION);
+
 	score(info == GoalInfo::Player);
 
 
@@ -272,11 +497,17 @@ void GameScene::OnUpdate()
 
 void GameScene::OnExit()
 {
+	cpuInput.xi.ResetForceFeedback();
+	cpuDevice.SetDefaultLight();
 	delete(m_emptyTexture);
 	delete(m_scoreTexture);
 	delete(m_tableTexture);
+	m_emptyTexture = nullptr;
+	m_scoreTexture = nullptr;
+	m_tableTexture = nullptr;
 	if (m_actualEnemy) {
 		delete(m_actualEnemy);
+		m_actualEnemy = nullptr;
 	}
 }
 
@@ -302,12 +533,11 @@ void GameScene::OnRender(int pass)
 	}
 	case CPU_PASS_UI_END:
 	{
-		cpu_stats& stats = *cpuEngine.GetStats();
-		std::string info = CPU_STR(cpuTime.fps) + " fps, ";
+		std::string info = CPU_STR(cpuTime.fps) + " fps";
 
 
 
-		//Tu m'aimerais si j'était un papillon ?
+		//Tu m'aimerais si j'étais un papillon ?
 		//OUIOOUPIIOOIOIOUOUOIUOUOIUOI
 
 

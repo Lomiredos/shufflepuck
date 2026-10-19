@@ -19,8 +19,6 @@ public:
 	cpu_entity* GetEntity() const { return m_pEntity; }
 
 
-	float puckSize = 0.2f;
-
 	shuffle* pshuffle = nullptr;
 
 protected:

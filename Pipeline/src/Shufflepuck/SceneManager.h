@@ -6,6 +6,7 @@ class Scene {
 	
 
 public:
+	virtual ~Scene() = default;
 	virtual void OnStart() = 0;
 	virtual void OnUpdate() = 0;
 	virtual void OnExit() = 0;
@@ -19,12 +20,17 @@ private:
 
 public:
 
+	~SceneManager() {
+		delete m_currentScene;
+	}
+
 	template<typename T>
 	void setScene() {
 
-		static_assert(std::is_base_of<Scene, T>::value, "T musu be derived from Scene !");
+		static_assert(std::is_base_of<Scene, T>::value, "T must be derived from Scene !");
 		if (m_currentScene != nullptr) {
 			m_currentScene->OnExit();
+			delete m_currentScene;
 		}
 		m_currentScene = new T();
 		m_currentScene->OnStart();
@@ -42,7 +48,10 @@ public:
 	}
 
 	void OnExit() {
-		if (m_currentScene != nullptr) m_currentScene->OnExit();
+		if (m_currentScene == nullptr) return;
+		m_currentScene->OnExit();
+		delete m_currentScene;
+		m_currentScene = nullptr;
 	}
 	
 };

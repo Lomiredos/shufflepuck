@@ -1,8 +1,23 @@
 #pragma once
 #include "SceneManager.h"
+#include "Puck.h"
+#include "Enemy.h"
 #include <map>
 
 using shuffle = cpu_entity;
+
+
+struct MovingCircle {
+	XMFLOAT2 lastPos;
+	XMFLOAT2 newPos;
+	float radius;
+};
+
+struct SweepHit {
+	float t;
+	XMFLOAT2 normal;
+};
+
 
 class GameScene : public Scene {
 private:
@@ -14,8 +29,8 @@ private:
 
 	cpu_font m_font;
 	cpu_font m_scoreFont;
-	
-	std::map<std::string, cpu_mesh> m_meshs;
+
+	std::map<std::string, cpu_mesh> m_meshes;
 
 	Puck m_puck;
 	shuffle* m_playershuffle = nullptr;
@@ -30,19 +45,23 @@ private:
 	cpu_material m_scoreMaterial;
 	cpu_material m_tableMaterial;
 
+	cpu_light m_light;
+
 	Enemy* m_actualEnemy = nullptr;
 
 
-	XMFLOAT2 m_lastMousePos;
+	XMFLOAT2 m_lastMousePos = { 0.f, 0.f };
+	XMFLOAT2 m_lastEnemyPos = { 0.f, 0.f };
+	XMFLOAT2 m_playerVelocity = { 0.f, 0.f };
+	XMFLOAT2 m_boostDir = { 0.f, 1.f };
+	float m_boostTimer = 0.f;
+	float m_boostCooldown = 0.f;
 	XMFLOAT2 m_min;
 	XMFLOAT2 m_max;
 	float m_tableCornerRadius = 0.5f; // coins arrondis : mesh + collisions
-	float m_shuffleRadius = 0.2f;     // rayon du cylindre WhiteCylinder
-
-	XMFLOAT2 dirSP = { 0.0f, 0.0f };
-	float Radius = m_puck.m_size + 0.2f;
-	float Collide = 0.0f;
-	XMFLOAT2 posPuck = { 0.0f, 0.0f };
+	float m_shuffleRadius = 0.35f;     // rayon du cylindre WhiteCylinder
+	float m_goalHalfWidth = 1.5f;
+	float m_goalMarkDepth = 1.f;
 
 	cpu_particle_emitter* m_pParticle = cpuEngine.CreateParticleEmitter();
 	
@@ -54,27 +73,29 @@ private:
 	void setEnemy() {
 		if (m_enemyShuffle == nullptr) {
 			m_enemyShuffle = cpuEngine.CreateEntity();
-			m_enemyShuffle->pMesh = &m_meshs["WhiteCylinder"];
+			m_enemyShuffle->pMesh = &m_meshes["WhiteCylinder"];
 		}
 
 		m_enemyShuffle->transform.pos.x = 0.f;
 		m_enemyShuffle->transform.pos.y = 1.f;
-		m_enemyShuffle->transform.pos.z = 1.5f;
+		m_enemyShuffle->transform.pos.z = 4.5f;
+		m_lastEnemyPos = { m_enemyShuffle->transform.pos.x, m_enemyShuffle->transform.pos.z };
 		if (m_actualEnemy)
 			delete(m_actualEnemy);
-		m_actualEnemy = new T(m_enemyShuffle);
-		static_cast<T*>(m_actualEnemy)->GetFSM()->ToState(0, (void*)(&m_puck));
-	
+		m_actualEnemy = new T(m_enemyShuffle, &m_puck, m_playershuffle, m_shuffleRadius);
 	}
 
 
-	void resetPos();
-	bool CollideCircle(shuffle* shuffle);
-	void updateName(const std::string& _rightName, const std::string& _leftName);
+	void resetMouse();
+	XMFLOAT2 gamepadMovement(float dt);
+	void constrainShuffle(XMFLOAT2& pos, bool playerSide) const;
+	GoalInfo resolvePuckCollision(MovingCircle& puck, const MovingCircle& other, const XMFLOAT2& otherVelocity, float dt);
+	void updateName(const std::string& _leftName, const std::string& _rightName);
 	void updateScore(int leftScore, int rightScore);
 	void updateTime(const std::string& time);
 	void score(bool _positif);
 	void SetColor(float r, float g, float b, float r1, float g1, float b1, cpu_particle_emitter* emitter);
+	void score(bool _playerConceded);
 
 public:
 	void OnStart() override;
