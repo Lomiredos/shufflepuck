@@ -37,15 +37,18 @@ private:
 	shuffle* m_enemyShuffle = nullptr;
 
 	cpu_entity* m_scorePanel = nullptr;
+	cpu_entity* m_recordPanel = nullptr;
 	cpu_entity* House = nullptr;
 	cpu_entity* m_ptable = nullptr;
 
 	cpu_texture* m_emptyTexture = nullptr;
 	cpu_texture* m_tableTexture = nullptr;
 	cpu_texture* m_scoreTexture = nullptr;
+	cpu_texture* m_recordTexture = nullptr;
 	cpu_texture* m_houseTexture = nullptr;
 
 	cpu_material m_scoreMaterial;
+	cpu_material m_recordMaterial;
 	cpu_material m_tableMaterial;
 	cpu_material m_houseMaterial;
 
@@ -92,14 +95,14 @@ private:
 		m_actualEnemy = new T(m_enemyShuffle, &m_puck, m_playershuffle, m_shuffleRadius);
 	}
 
-
 	void resetMouse();
 	XMFLOAT2 gamepadMovement(float dt);
 	void constrainShuffle(XMFLOAT2& pos, bool playerSide) const;
 	GoalInfo resolvePuckCollision(MovingCircle& puck, const MovingCircle& other, const XMFLOAT2& otherVelocity, float dt);
-	void updateName(const std::string& _leftName, const std::string& _rightName);
-	void updateScore(int leftScore, int rightScore);
-	void updateTime(const std::string& time);
+	void updateName(cpu_texture* texture, const std::string& _leftName, const std::string& _rightName, int y);
+	void updateScore(cpu_texture* texture, int leftScore, int rightScore);
+	void updateTime(cpu_texture* texture, const std::string& time);
+	void updateRecord(cpu_texture* texture, const std::string& leftScore, const std::string& rightScore);
 	void SetColor(float r, float g, float b, float r1, float g1, float b1, cpu_particle_emitter* emitter);
 	void score(bool _playerConceded);
 
