@@ -50,8 +50,8 @@ static const int SCORE_HALF_W = 256;
 static const float epsilon = 1e-6f;
 static const float RESTITUTION = 0.9f;
 static const float PLAYER_VELOCITY_SMOOTHING = 30.f;
-static const float SERVE_DISTANCE = 0.75f;
-static const float PLAYER_START_Z = -2.f;
+static const float SERVE_DISTANCE = 2.f;
+static const float PLAYER_START_Z = 5.f;
 static const float PAD_SPEED = 6.f;
 static const float BOOST_MULTIPLIER = 2.5f;
 static const float BOOST_DURATION = 0.2f;
@@ -105,26 +105,19 @@ std::optional<SweepHit> SweepCircleCircle(const MovingCircle& _a, const MovingCi
 
 void GameScene::score(bool _playerConceded) {
 
-
-
 	if (_playerConceded)
 		SetColor(0, 0, 0, 255, 0, 0, m_pParticle);
 	else
 		SetColor(0, 0, 255, 0, 255, 0, m_pParticle);
 
-
-	m_puck.entity->transform.pos = { 0, 0.7f, _playerConceded ? -SERVE_DISTANCE : SERVE_DISTANCE };
+	m_puck.entity->transform.pos = { -24.f, 7.5f , _playerConceded ? 21.f - SERVE_DISTANCE : 21.f + SERVE_DISTANCE };
 	m_puck.dir = {0, 0 };
 	m_puck.speed = 0.f;
-
-	//confettis/particules
-
 
 	m_pParticle->active = true;
 
 	setEnemy<Pablo>();
-	m_playershuffle->transform.pos = { 0, 0.7f, -2.f };
-	m_playershuffle->transform.pos = { 0, 0.7f, PLAYER_START_Z };
+	m_playershuffle->transform.pos = { -24.f, 7.5f, 21.f - PLAYER_START_Z };
 	m_playerVelocity = { 0.f, 0.f };
 	m_boostTimer = 0.f;
 
@@ -132,7 +125,6 @@ void GameScene::score(bool _playerConceded) {
 
 void GameScene::CreateWorld()
 {
-
 	std::vector<std::pair<std::string, std::string>> trucbidule = { {"BARREL.obj", "Truc"}, {"FLOOR.obj", "RE"}, {"STAIR.obj", "R"}, {"STOOL.obj", "t"} ,{"TABLE.obj", "T"}, {"WALL.obj", "T"}, {"WINDOW.obj", "T"} };
 
 	for (size_t i = 0; i < trucbidule.size(); i++) {
@@ -181,9 +173,11 @@ void GameScene::OnStart()
 	m_tableMaterial.pTexture = m_tableTexture;
 	table->pMaterial = &m_tableMaterial;
 
+	table->transform.pos = { -24.f, 7.f, 21.f};
+
 	//scale de la table +-
-	m_min = { -TableSizeX, -TableSizeZ };
-	m_max = { TableSizeX, TableSizeZ };
+	m_min = { -24.f - TableSizeX, 21.f  - TableSizeZ };
+	m_max = { -24.f + TableSizeX, 21.f  + TableSizeZ };
 
 	float goalMarkRadiusX = m_goalHalfWidth / (m_max.x - m_min.x) * m_tableTexture->width;
 	float goalMarkRadiusY = m_goalMarkDepth / (m_max.y - m_min.y) * m_tableTexture->height;
@@ -199,9 +193,10 @@ void GameScene::OnStart()
 	m_scorePanel->transform.sca.y = 2.5f;
 	m_scorePanel->transform.sca.z = 4.5f;
 
-	m_scorePanel->transform.pos.x = -7.f;
-	m_scorePanel->transform.pos.y = 1.75f;
-	m_scorePanel->transform.SetYPR(0.4f, 0, 0.3f);
+	m_scorePanel->transform.pos.x = -31.f;
+	m_scorePanel->transform.pos.y = 8.75f;
+	m_scorePanel->transform.pos.z = 21.f;
+	m_scorePanel->transform.SetYPR(0, 0, 0.3f);
 
 	cpu_entity* outScorePanel = cpuEngine.CreateEntity();
 	outScorePanel->pMesh = &m_meshes["WhiteCube"];
@@ -212,27 +207,30 @@ void GameScene::OnStart()
 
 	outScorePanel->transform.pos.x = m_scorePanel->transform.pos.x - 0.1f;
 	outScorePanel->transform.pos.y = m_scorePanel->transform.pos.y;
-	outScorePanel->transform.SetYPR(0.4f, 0, 0.3f);
+	outScorePanel->transform.pos.z = m_scorePanel->transform.pos.z;
+	outScorePanel->transform.SetYPR(0, 0, 0.3f);
 
 
 	m_light.ambient = 0.5f;
 	cpuDevice.SetLight(&m_light);
 	m_playershuffle = cpuEngine.CreateEntity();
 	m_playershuffle->pMesh = &m_meshes["WhiteCylinder"];
-	m_playershuffle->transform.pos.y = 0.7f;
-	m_playershuffle->transform.pos.z = PLAYER_START_Z;
+	m_playershuffle->transform.pos.x = -24.f;
+	m_playershuffle->transform.pos.y = 7.5f;
+	m_playershuffle->transform.pos.z = 21.f - PLAYER_START_Z;
 
 	m_puck.entity = cpuEngine.CreateEntity();
 	m_puck.entity->pMesh = &m_meshes["GreenCylinder"];
-	m_puck.entity->transform.pos.y = 0.7f;
-	m_puck.entity->transform.pos.z = -SERVE_DISTANCE;
+	m_puck.entity->transform.pos.x = -24.f;
+	m_puck.entity->transform.pos.y = 7.5f;
+	m_puck.entity->transform.pos.z = 21.f;
 	m_puck.setMinMax(m_min, m_max, m_tableCornerRadius, m_goalHalfWidth);
 
 	//Camera
-	cpuEngine.GetCamera()->transform.pos.x = 0.0f;
-	cpuEngine.GetCamera()->transform.pos.y = 10.2f;
-	cpuEngine.GetCamera()->transform.pos.z = -14.0f;
-	cpuEngine.GetCamera()->transform.LookAt(0.0f, 0.0f, 0.0f);
+	cpuEngine.GetCamera()->transform.pos.x = -24.0f;
+	cpuEngine.GetCamera()->transform.pos.y = 14.2f;
+	cpuEngine.GetCamera()->transform.pos.z = 7.f;
+	cpuEngine.GetCamera()->transform.LookAt(-24.f, 7.f, 21.f);
 
 	//Color
 	cpuEngine.m_skyColor = { 0.f,0.f,0.f };
@@ -270,8 +268,10 @@ void GameScene::OnStart()
 
 
 	cpuEngine.GetParticleData()->Create(100000);
-
 	m_pParticle->rate = 1.0f;
+	m_pParticle->pos.x = -24.f;
+	m_pParticle->pos.y = 7.5f;
+	m_pParticle->pos.z = 21.f;
 	m_pParticle->durationMax = 1.0f;
 	m_pParticle->spread = 1.0f;
 	m_pParticle->spawnRadius = 15.f;
