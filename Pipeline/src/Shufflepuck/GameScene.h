@@ -3,6 +3,7 @@
 #include "Puck.h"
 #include "Enemy.h"
 #include <map>
+#include <deque>
 
 using shuffle = cpu_entity;
 
@@ -58,15 +59,20 @@ private:
 	float m_boostCooldown = 0.f;
 	XMFLOAT2 m_min;
 	XMFLOAT2 m_max;
-	float m_tableCornerRadius = 0.5f; // coins arrondis : mesh + collisions
-	float m_shuffleRadius = 0.35f;     // rayon du cylindre WhiteCylinder
+	float m_tableCornerRadius = 0.5f; 
+	float m_shuffleRadius = 0.35f;     
 	float m_goalHalfWidth = 1.5f;
 	float m_goalMarkDepth = 1.f;
 
 	cpu_particle_emitter* m_pParticle = cpuEngine.CreateParticleEmitter();
-	
+
+	std::deque<XMFLOAT3> m_cameraRoadT;
+	std::deque<XMFLOAT3> m_cameraRoadR;
+
+	float m_tT = 0.f;
+	float m_tR = 0.f;
+
 	float timer = 0.0f;
-	bool Goal = false;
 
 
 	template<typename T>
@@ -95,7 +101,7 @@ private:
 	void updateTime(const std::string& time);
 	void SetColor(float r, float g, float b, float r1, float g1, float b1, cpu_particle_emitter* emitter);
 	void score(bool _playerConceded);
-
+	
 public:
 	void OnStart() override;
 	void OnUpdate() override;

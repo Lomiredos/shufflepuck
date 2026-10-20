@@ -45,6 +45,13 @@ static void fillEllipse(cpu_texture* pTexture, float centerX, float centerY, flo
 	}
 }
 
+XMFLOAT3 interpolate(const XMFLOAT3& _actu, const XMFLOAT3& _next, float _t) {
+
+	XMFLOAT3 result;
+	XMStoreFloat3(&result, DirectX::XMVectorLerp(XMLoadFloat3(&_actu), XMLoadFloat3(&_next), _t));
+	return result;
+}
+
 static const int SCORE_MARGIN = 8;
 static const int SCORE_HALF_W = 256;
 static const float epsilon = 1e-6f;
@@ -59,7 +66,6 @@ static const float BOOST_COOLDOWN = 0.6f;
 static const float GOAL_RUMBLE_CONCEDED = 1.f;
 static const float GOAL_RUMBLE_SCORED = 0.5f;
 static const float GOAL_RUMBLE_DURATION = 0.4f;
-
 
 std::optional<SweepHit> SweepCircleCircle(const MovingCircle& _a, const MovingCircle& _b) {
 
@@ -149,6 +155,7 @@ void GameScene::OnStart()
 	m_meshes["WhiteCylinder"].CreateCylinder(0.1f, m_shuffleRadius, 32, true, true, CPU_WHITE);
 	m_meshes["GreenCylinder"].CreateCylinder(0.1f, m_puck.m_size, 32, true, true, CPU_GREEN);
 
+	
 
 	float TableSizeX = 4.5f;
 	float TableSizeZ = 7.5f;
@@ -211,10 +218,12 @@ void GameScene::OnStart()
 	m_puck.setMinMax(m_min, m_max, m_tableCornerRadius, m_goalHalfWidth);
 
 	//Camera
-	cpuEngine.GetCamera()->transform.pos.x = 0.0f;
-	cpuEngine.GetCamera()->transform.pos.y = 12.2f;
-	cpuEngine.GetCamera()->transform.pos.z = -16.0f;
+	cpuEngine.GetCamera()->transform.pos.y = 10.f;
+	m_cameraRoadT.push_back({ 0.0f, 12.2f, -16.0f });
+	m_cameraRoadR.push_back({ 0.0f, 0.0f,  0.0f});
+	
 	cpuEngine.GetCamera()->transform.LookAt(0.0f, 0.0f, 0.0f);
+
 
 	//Color
 	cpuEngine.m_skyColor = { 0.f,0.f,0.f };
@@ -400,6 +409,32 @@ void GameScene::updateScore(int leftScore, int rightScore)
 void GameScene::OnUpdate()
 {
 	float dt = cpuTime.delta;
+	cpu_camera* cam = cpuEngine.GetCamera();
+
+	if (m_cameraRoadT.empty() == false) {
+		m_tT = std::min(m_tT + dt / 100, 0.03f);
+		cam->transform.pos = interpolate(cam->transform.pos, m_cameraRoadT[0], m_tT);
+		if (m_tT >= 0.03f) {
+			m_cameraRoadT.pop_front();
+			m_tT = 0.f;
+		}
+
+	}
+	cam->transform.LookAt(0.f, 0.f, 0.f );
+
+	
+	if (m_cameraRoadR.empty() == false) {
+		m_tR = std::min(m_tR + dt / 100, 1.0f);
+		XMFLOAT3 look = interpolate(cam->transform.dir, m_cameraRoadR[0], m_tR);
+		cam->transform.LookTo(look.x, look.y, look.z);
+		if (m_tR == 1.0f) {
+			m_cameraRoadR.pop_front();
+			m_tR = 0.f;
+		}
+
+	}
+	
+
 
 	m_count += dt;
 	if (m_count >= 1.f) {
@@ -494,7 +529,6 @@ void GameScene::OnUpdate()
 
 	score(info == GoalInfo::Player);
 
-
 }
 
 void GameScene::OnExit()
@@ -537,6 +571,7 @@ void GameScene::OnRender(int pass)
 	{
 		std::string info = CPU_STR(cpuTime.fps) + " fps";
 
+		info += CPU_STR(m_tT);
 
 
 		//Tu m'aimerais si j'étais un papillon ?
