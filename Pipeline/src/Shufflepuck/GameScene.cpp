@@ -114,6 +114,7 @@ void GameScene::score(bool _playerConceded) {
 	m_puck.dir = {0, 0 };
 	m_puck.speed = 0.f;
 
+
 	m_pParticle->active = true;
 
 	setEnemy<Pablo>();
@@ -170,7 +171,7 @@ void GameScene::OnStart()
 	m_meshes["RedCube"].CreateCube(0.5f, CPU_RED);
 	m_meshes["BlueCube"].CreateCube(0.5f, CPU_BLUE);
 	m_meshes["WhiteCube"].CreateCube(0.5f, CPU_WHITE);
-	m_meshes["WhiteCylinder"].CreateCylinder(0.1f, m_shuffleRadius, 32, true, true, CPU_WHITE);
+	m_meshes["WhiteCylinder"].CreateCylinder(0.1f, m_shuffleRadius, 32, true, true, CPU_MAGENTA);
 	m_meshes["GreenCylinder"].CreateCylinder(0.1f, m_puck.m_size, 32, true, true, CPU_GREEN);
 	
 	CreateWorld();
@@ -179,8 +180,8 @@ void GameScene::OnStart()
 	float TableSizeZ = 7.5f;
 	createRoundedBox(m_meshes["Table"], TableSizeX, 0.5f, TableSizeZ, m_tableCornerRadius, 8, CPU_WHITE);
 
-	table = cpuEngine.CreateEntity();
-	table->pMesh = &m_meshes["Table"];
+	m_ptable = cpuEngine.CreateEntity();
+	m_ptable->pMesh = &m_meshes["Table"];
 
 	m_tableTexture = new cpu_texture();
 	m_tableTexture->Load("../../assets/table.png");
@@ -188,9 +189,9 @@ void GameScene::OnStart()
 
 
 	m_tableMaterial.pTexture = m_tableTexture;
-	table->pMaterial = &m_tableMaterial;
+	m_ptable->pMaterial = &m_tableMaterial;
 
-	table->transform.pos = { -24.f, 7.f, 21.f};
+	m_ptable->transform.pos = { -24.f, 7.f, 21.f};
 
 	//scale de la table +-
 	m_min = { -24.f - TableSizeX, 21.f  - TableSizeZ };

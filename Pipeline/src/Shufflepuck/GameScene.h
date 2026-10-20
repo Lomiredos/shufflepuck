@@ -38,7 +38,7 @@ private:
 
 	cpu_entity* m_scorePanel = nullptr;
 	cpu_entity* House = nullptr;
-	cpu_entity* table = nullptr;
+	cpu_entity* m_ptable = nullptr;
 
 	cpu_texture* m_emptyTexture = nullptr;
 	cpu_texture* m_tableTexture = nullptr;
