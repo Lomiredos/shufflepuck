@@ -133,16 +133,32 @@ void GameScene::score(bool _playerConceded) {
 void GameScene::CreateWorld()
 {
 
-	std::vector<std::pair<std::string, std::string>> trucbidule = { {"BARREL.obj", "Truc"}, {"FLOOR.obj", "RE"}, {"STAIR.obj", "R"}, {"STOOL.obj", "t"} ,{"TABLE.obj", "T"}, {"WALL.obj", "T"}, {"WINDOW.obj", "T"} };
+	std::vector<std::pair<std::string, std::string>> trucbidule = { {"BARREL.obj", "Barrel.png"}, {"FLOOR.obj", "Floor1.png"}, {"STAIR.obj", "Stair.png"}, {"STOOL.obj", "Stair.png"} ,{"TABLE.obj", "Stair.png"}, {"WALL.obj", "Wall.png"}, {"WINDOW.obj", "Window.png"} };
+
 
 	for (size_t i = 0; i < trucbidule.size(); i++) {
+
 		std::string path = "../../assets/Object/";
+		std::string texturePath = "../../assets/Textures/";
+		
+		m_textureHouse.push_back(new cpu_texture());
+		texturePath += trucbidule[i].second;
+		
+		bool ok = m_textureHouse.back()->Load(texturePath.c_str());
+
+		m_materialHouse.push_back(new cpu_material());
+		m_materialHouse.back()->pTexture = m_textureHouse[i];
+
 		m_meshes[trucbidule[i].first.substr(0, trucbidule[i].first.length() - 4)].LoadObj((path + trucbidule[i].first).c_str());
 		cpu_entity* e = cpuEngine.CreateEntity();
+		
 		e->pMesh = &m_meshes[trucbidule[i].first.substr(0, trucbidule[i].first.length() - 4)];
 		e->transform.sca = { 3.f, 3.f, 3.f };
 		e->transform.LookAt(e->transform.pos.x, e->transform.pos.y, e->transform.pos.z - 1.f);
+		e->pMaterial = m_materialHouse.back();
+
 	}
+
 	
 }
 void GameScene::SetColor(float r, float g, float b, float r1, float g1, float b1, cpu_particle_emitter* emitter)

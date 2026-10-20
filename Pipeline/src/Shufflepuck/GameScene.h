@@ -69,6 +69,9 @@ private:
 
 	cpu_particle_emitter* m_pParticle = cpuEngine.CreateParticleEmitter();
 	
+
+	std::vector<cpu_texture*> m_textureHouse;
+	std::vector<cpu_material*> m_materialHouse;
 	float timer = 0.0f;
 	bool Goal = false;
 
