@@ -26,7 +26,7 @@ static float distanceToSegment(const XMFLOAT2& p, const XMFLOAT2& a, const XMFLO
 //
 
 
-std::vector<XMFLOAT2> genererLemniscate(double a, int nbPointsTotal, float centerZ) {
+std::vector<XMFLOAT2> genererLemniscate(double a, int nbPointsTotal, float centerZ, float centerX) {
 	std::vector<XMFLOAT2> points;
 	points.reserve(nbPointsTotal);
 
@@ -50,7 +50,7 @@ std::vector<XMFLOAT2> genererLemniscate(double a, int nbPointsTotal, float cente
 			double r = a * std::sqrt(std::max(0.0, cosValue));
 
 			XMFLOAT2 p;
-			p.x = static_cast<float>(r * std::cos(t));
+			p.x = static_cast<float>(r * std::cos(t)) + centerX;
 			p.y = static_cast<float>(r * std::sin(t)) + centerZ;
 
 			points.push_back(p);
@@ -169,7 +169,7 @@ void StatePabloGlobal::OnEnter(Pablo& cur, int from, void* pParam) {
 	constexpr int lemniscatePoints = 64;
 
 	if (m_isInit == false) {
-		m_points = genererLemniscate(cur.tuning.idle.lemniscateSize, lemniscatePoints, cur.tuning.idle.lemniscateCenterZ);
+		m_points = genererLemniscate(cur.tuning.idle.lemniscateSize, lemniscatePoints, cur.tuning.idle.lemniscateCenterZ, cur.tuning.idle.lemniscateCenterX);
 		m_isInit = true;
 	}
 
