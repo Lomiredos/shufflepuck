@@ -132,15 +132,18 @@ void GameScene::score(bool _playerConceded) {
 
 void GameScene::CreateWorld()
 {
-	House = cpuEngine.CreateEntity();
-	House->pMesh = &m_meshes["House"];
-	House->transform.pos = {28.f, -5.6f, -25.f};
-	House->transform.sca = { 3.f, 3.f, 3.f };
-	m_houseMaterial.pTexture = m_houseTexture;
-	House->pMaterial = &m_houseMaterial;
-	House->transform.LookAt(House->transform.pos.x,House->transform.pos.y,House->transform.pos.z - 1.f);
-	//House->pMaterial->color = { 0.0f, 0.0f, 255.0f };
 
+	std::vector<std::pair<std::string, std::string>> trucbidule = { {"BARREL.obj", "Truc"}, {"FLOOR.obj", "RE"}, {"STAIR.obj", "R"}, {"STOOL.obj", "t"} ,{"TABLE.obj", "T"}, {"WALL.obj", "T"}, {"WINDOW.obj", "T"} };
+
+	for (size_t i = 0; i < trucbidule.size(); i++) {
+		std::string path = "../../assets/Object/";
+		m_meshes[trucbidule[i].first.substr(0, trucbidule[i].first.length() - 4)].LoadObj((path + trucbidule[i].first).c_str());
+		cpu_entity* e = cpuEngine.CreateEntity();
+		e->pMesh = &m_meshes[trucbidule[i].first.substr(0, trucbidule[i].first.length() - 4)];
+		e->transform.sca = { 3.f, 3.f, 3.f };
+		e->transform.LookAt(e->transform.pos.x, e->transform.pos.y, e->transform.pos.z - 1.f);
+	}
+	
 }
 void GameScene::SetColor(float r, float g, float b, float r1, float g1, float b1, cpu_particle_emitter* emitter)
 {
@@ -160,7 +163,6 @@ void GameScene::OnStart()
 	m_meshes["WhiteCube"].CreateCube(0.5f, CPU_WHITE);
 	m_meshes["WhiteCylinder"].CreateCylinder(0.1f, m_shuffleRadius, 32, true, true, CPU_WHITE);
 	m_meshes["GreenCylinder"].CreateCylinder(0.1f, m_puck.m_size, 32, true, true, CPU_GREEN);
-	m_meshes["House"].LoadObj("../../assets/Obj/Proto.obj");
 	
 	CreateWorld();
 
@@ -471,6 +473,22 @@ void GameScene::OnUpdate()
 	if (cpuInput.IsRight()) {
 		cpuEngine.GetCamera()->transform.pos.x += 0.1f;
 	}
+
+	if (cpuInput.vi.IsKey(VK_SPACE)) {
+		cpuEngine.GetCamera()->transform.pos.y += 0.1f;
+	}
+
+	if (cpuInput.vi.IsKey('C')) {
+		cpuEngine.GetCamera()->transform.pos.y -= 0.1f;
+	}
+
+	if (cpuInput.vi.IsKey('U')) {
+		cpuEngine.GetCamera()->transform.AddYPR(0.1);
+	}
+	if (cpuInput.vi.IsKey('Y')) {
+		cpuEngine.GetCamera()->transform.AddYPR(-0.1);
+	}
+
 
 	XMFLOAT2 enemyVelocity = { 0.f, 0.f };
 	if (dt > epsilon)
