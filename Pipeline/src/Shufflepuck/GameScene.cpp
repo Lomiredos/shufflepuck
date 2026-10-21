@@ -170,7 +170,7 @@ void GameScene::SetPause()
 
 	CameraMovingData toTable;
 	toTable.cameraEndPos = XMFLOAT3{ -32.f, 14.2f, 16.f };
-	toTable.cameraEndRot = XMFLOAT3{ -32.f, 14.2f, 16.f };
+	toTable.cameraEndRot = XMFLOAT3{ -40.f, 12.2f, 16.f };
 	m_cameraTransform.push_back(toTable);
 
 
@@ -190,7 +190,7 @@ void GameScene::SetColor(float r, float g, float b, float r1, float g1, float b1
 void GameScene::OnStart()
 {
 	
-	AnimationStockage& animLoad = AnimationStockage::getInstance();
+	//AnimationStockage& animLoad = AnimationStockage::getInstance();
 	
 	std::ifstream ReadW("../../src/Win.txt");
 	std::string w;
@@ -234,22 +234,15 @@ void GameScene::OnStart()
 	m_tableTexture = new cpu_texture();
 	m_tableTexture->Load("../../assets/table.png");
 
-
+	/*
 	animBoy animTest;
-	animTest.entity = cpuEngine.CreateEntity();
-	animTest.animName = "Dance";
-	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	animTest.entity->transform.pos = { -24.f, 11.f, 31.f };
-	animTest.entity->transform.Scale(4.f);
-	m_animateBoys.push_back(animTest);
-
-	animTest;
 	animTest.entity = cpuEngine.CreateEntity();
 	animTest.animName = "Idle";
 	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
 	animTest.entity->transform.pos = { -24.f, 7.f, 29.f };
 	animTest.entity->transform.Scale(4.f);
 	m_animateBoys.push_back(animTest);
+	*/
 
 
 	m_tableMaterial.pTexture = m_tableTexture;
@@ -578,6 +571,24 @@ void GameScene::OnUpdate()
 		}
 
 	}
+
+
+	//get mouse movement
+	XMFLOAT2 mousePos;
+	cpuEngine.GetCursor(mousePos);
+
+	XMFLOAT2 deltaMousePos;
+	DirectX::XMStoreFloat2(&deltaMousePos, XMLoadFloat2(&m_lastMousePos) - XMLoadFloat2(&mousePos));
+	resetMouse();
+
+	float mouseSensitivity = (m_max.x - m_min.x) / cpuDevice.GetWidth();
+	deltaMousePos.x *= mouseSensitivity;
+	deltaMousePos.y *= mouseSensitivity;
+
+
+	//get pad movement
+	XMFLOAT2 padMovement = gamepadMovement(dt);
+
 	
 	if (m_isPaused == true) return;
 
@@ -611,38 +622,6 @@ void GameScene::OnUpdate()
 	}
 
 
-
-
-
-
-	//get mouse movement
-	XMFLOAT2 mousePos;
-	cpuEngine.GetCursor(mousePos);
-
-	XMFLOAT2 deltaMousePos;
-	DirectX::XMStoreFloat2(&deltaMousePos, XMLoadFloat2(&m_lastMousePos) - XMLoadFloat2(&mousePos));
-	resetMouse();
-
-	float mouseSensitivity = (m_max.x - m_min.x) / cpuDevice.GetWidth();
-	deltaMousePos.x *= mouseSensitivity;
-	deltaMousePos.y *= mouseSensitivity;
-
-	//get pad movement
-	XMFLOAT2 padMovement = gamepadMovement(dt);
-
-	//update shuffles pos
-	XMFLOAT2 lastShufflePos = { m_playershuffle->transform.pos.x, m_playershuffle->transform.pos.z };
-	XMFLOAT2 shufflePos = { m_playershuffle->transform.pos.x - deltaMousePos.x + padMovement.x, m_playershuffle->transform.pos.z + deltaMousePos.y + padMovement.y };
-	constrainShuffle(shufflePos, true);
-	m_playershuffle->transform.pos.x = shufflePos.x;
-	m_playershuffle->transform.pos.z = shufflePos.y;
-
-	XMFLOAT2 actualEnemyPos = { m_actualEnemy->pshuffle->transform.pos.x, m_actualEnemy->pshuffle->transform.pos.z };
-	constrainShuffle(actualEnemyPos, false);
-	m_actualEnemy->pshuffle->transform.pos.x = actualEnemyPos.x;
-	m_actualEnemy->pshuffle->transform.pos.z = actualEnemyPos.y;
-
-
 	//debug, ##TODO: Remove
 	if (cpuInput.IsUp()) {
 		cpuEngine.GetCamera()->transform.pos.z += 0.1f;
@@ -668,18 +647,30 @@ void GameScene::OnUpdate()
 		cpuEngine.GetCamera()->transform.pos.y -= 0.1f;
 	}
 
-	if (cpuInput.vi.IsKey('U')) {
-		cpuEngine.GetCamera()->transform.AddYPR(0.1f);
-	}
-	if (cpuInput.vi.IsKey('Y')) {
-		cpuEngine.GetCamera()->transform.AddYPR(-0.1f);
-	}
-
-
 
 	if (cpuInput.vi.IsKey(VK_ESCAPE)) {
 		SetPause();
 	}
+
+
+
+
+
+
+	//update shuffles pos
+	XMFLOAT2 lastShufflePos = { m_playershuffle->transform.pos.x, m_playershuffle->transform.pos.z };
+	XMFLOAT2 shufflePos = { m_playershuffle->transform.pos.x - deltaMousePos.x + padMovement.x, m_playershuffle->transform.pos.z + deltaMousePos.y + padMovement.y };
+	constrainShuffle(shufflePos, true);
+	m_playershuffle->transform.pos.x = shufflePos.x;
+	m_playershuffle->transform.pos.z = shufflePos.y;
+
+	XMFLOAT2 actualEnemyPos = { m_actualEnemy->pshuffle->transform.pos.x, m_actualEnemy->pshuffle->transform.pos.z };
+	constrainShuffle(actualEnemyPos, false);
+	m_actualEnemy->pshuffle->transform.pos.x = actualEnemyPos.x;
+	m_actualEnemy->pshuffle->transform.pos.z = actualEnemyPos.y;
+
+
+	
 
 
 	XMFLOAT2 enemyVelocity = { 0.f, 0.f };
