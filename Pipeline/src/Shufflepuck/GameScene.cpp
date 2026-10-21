@@ -190,6 +190,8 @@ void GameScene::SetColor(float r, float g, float b, float r1, float g1, float b1
 void GameScene::OnStart()
 {
 	
+	AnimationStockage& animLoad = AnimationStockage::getInstance();
+	
 	std::ifstream ReadW("../../src/Win.txt");
 	std::string w;
 	getline(ReadW, w);
@@ -232,6 +234,22 @@ void GameScene::OnStart()
 	m_tableTexture = new cpu_texture();
 	m_tableTexture->Load("../../assets/table.png");
 
+
+	animBoy animTest;
+	animTest.entity = cpuEngine.CreateEntity();
+	animTest.animName = "Dance";
+	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
+	animTest.entity->transform.pos = { -24.f, 11.f, 31.f };
+	animTest.entity->transform.Scale(4.f);
+	m_animateBoys.push_back(animTest);
+
+	animTest;
+	animTest.entity = cpuEngine.CreateEntity();
+	animTest.animName = "Idle";
+	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
+	animTest.entity->transform.pos = { -24.f, 7.f, 29.f };
+	animTest.entity->transform.Scale(4.f);
+	m_animateBoys.push_back(animTest);
 
 
 	m_tableMaterial.pTexture = m_tableTexture;
@@ -562,6 +580,19 @@ void GameScene::OnUpdate()
 	}
 	
 	if (m_isPaused == true) return;
+
+
+
+	for (animBoy& boy : m_animateBoys)
+	{
+		boy.timer += dt;
+		if (boy.timer >= boy.inter) {
+			boy.timer = 0.f;
+			boy.count++;
+			if (boy.count >= boy.maxFrame) boy.count = 0;
+			boy.entity->pMesh = AnimationStockage::getInstance().getAnim(boy.animName)[boy.count];
+		}
+	}
 
 
 	//time counter

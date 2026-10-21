@@ -8,6 +8,14 @@
 
 using shuffle = cpu_entity;
 
+struct animBoy {
+	cpu_entity* entity = nullptr;
+	std::string animName;
+	int count = 0;
+	int maxFrame = 1;
+	float inter = 0.06f;
+	float timer = 0.f;
+};
 
 struct CameraMovingData {
 	XMFLOAT3 cameraStartPos;
@@ -65,6 +73,7 @@ private:
 
 	Enemy* m_actualEnemy = nullptr;
 
+	std::vector<animBoy> m_animateBoys;
 
 	XMFLOAT2 m_lastMousePos = { 0.f, 0.f };
 	XMFLOAT2 m_lastEnemyPos = { 0.f, 0.f };
