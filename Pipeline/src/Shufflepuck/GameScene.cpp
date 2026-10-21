@@ -57,8 +57,8 @@ static const int SCORE_HALF_W = 256;
 static const float epsilon = 1e-6f;
 static const float RESTITUTION = 0.9f;
 static const float PLAYER_VELOCITY_SMOOTHING = 30.f;
-static const float SERVE_DISTANCE = 0.75f;
-static const float PLAYER_START_Z = -2.f;
+static const float SERVE_DISTANCE = 2.f;
+static const float PLAYER_START_Z = 5.f;
 static const float PAD_SPEED = 6.f;
 static const float BOOST_MULTIPLIER = 2.5f;
 static const float BOOST_DURATION = 0.2f;
@@ -111,31 +111,60 @@ std::optional<SweepHit> SweepCircleCircle(const MovingCircle& _a, const MovingCi
 
 void GameScene::score(bool _playerConceded) {
 
-
-
 	if (_playerConceded)
 		SetColor(0, 0, 0, 255, 0, 0, m_pParticle);
 	else
 		SetColor(0, 0, 255, 0, 255, 0, m_pParticle);
 
-
-	m_puck.entity->transform.pos = { 0, 0.7f, _playerConceded ? -SERVE_DISTANCE : SERVE_DISTANCE };
-	m_puck.dir = {0, 0 };
+	m_puck.entity->transform.pos = { -24.f, 7.5f , _playerConceded ? 21.f - SERVE_DISTANCE : 21.f + SERVE_DISTANCE };
+	m_puck.dir = { 0, 0 };
 	m_puck.speed = 0.f;
-
-	//confettis/particules
 
 
 	m_pParticle->active = true;
 
 	setEnemy<Pablo>();
-	m_playershuffle->transform.pos = { 0, 0.7f, -2.f };
-	m_playershuffle->transform.pos = { 0, 0.7f, PLAYER_START_Z };
+	m_playershuffle->transform.pos = { -24.f, 7.5f, 21.f - PLAYER_START_Z };
 	m_playerVelocity = { 0.f, 0.f };
 	m_boostTimer = 0.f;
 
 }
 
+
+void GameScene::CreateWorld()
+{
+
+	std::vector<std::pair<std::string, std::string>> trucbidule = { {"BARREL.obj", "Barrel.png"}, {"FLOOR.obj", "Floor1.png"}, {"STAIR.obj", "Stair.png"}, {"STOOL.obj", "Stair1.png"} ,{"TABLE.obj", "Table.png"}, {"WALL.obj", "Wall.png"}, {"WINDOW.obj", "Window.png"} };
+
+	for (size_t i = 0; i < trucbidule.size(); i++) {
+
+		std::string path = "../../assets/Object/";
+		std::string texturePath = "../../assets/Textures/";
+
+		m_textureHouse.push_back(new cpu_texture());
+		texturePath += trucbidule[i].second;
+
+		bool ok = m_textureHouse.back()->Load(texturePath.c_str());
+
+		m_materialHouse.push_back(new cpu_material());
+		m_materialHouse.back()->pTexture = m_textureHouse[i];
+
+		m_meshes[trucbidule[i].first.substr(0, trucbidule[i].first.length() - 4)].LoadObj((path + trucbidule[i].first).c_str());
+		cpu_entity* e = cpuEngine.CreateEntity();
+
+		e->pMesh = &m_meshes[trucbidule[i].first.substr(0, trucbidule[i].first.length() - 4)];
+		e->transform.sca = { 3.f, 3.f, 3.f };
+		e->transform.LookAt(e->transform.pos.x, e->transform.pos.y, e->transform.pos.z - 1.f);
+		e->pMaterial = m_materialHouse.back();
+
+	}
+
+
+}
+void GameScene::SetPause()
+{
+
+}
 void GameScene::SetColor(float r, float g, float b, float r1, float g1, float b1, cpu_particle_emitter* emitter)
 {
 	emitter->colorMin = { r, g, b };
@@ -144,6 +173,25 @@ void GameScene::SetColor(float r, float g, float b, float r1, float g1, float b1
 
 void GameScene::OnStart()
 {
+	
+	std::ifstream ReadW("../../src/Win.txt");
+	std::string w;
+	getline(ReadW, w);
+	ReadW.close();
+
+	std::ifstream ReadL("../../src/Lose.txt");
+	std::string l;
+	getline(ReadL, l);
+	ReadL.close();
+
+	//std::ofstream WriteW("../../src/Win.txt");
+
+	//WriteW.close();
+
+	//std::ofstream WriteL("../../src/Lose.txt");
+	//WriteL << "";
+	//WriteL.close();
+
 
 	//Font
 	m_font.Create(cpuDevice.GetHeight() <= 512 ? 14 : 28);
@@ -152,69 +200,98 @@ void GameScene::OnStart()
 	m_meshes["RedCube"].CreateCube(0.5f, CPU_RED);
 	m_meshes["BlueCube"].CreateCube(0.5f, CPU_BLUE);
 	m_meshes["WhiteCube"].CreateCube(0.5f, CPU_WHITE);
-	m_meshes["WhiteCylinder"].CreateCylinder(0.1f, m_shuffleRadius, 32, true, true, CPU_WHITE);
+	m_meshes["WhiteCylinder"].CreateCylinder(0.1f, m_shuffleRadius, 32, true, true, CPU_MAGENTA);
 	m_meshes["GreenCylinder"].CreateCylinder(0.1f, m_puck.m_size, 32, true, true, CPU_GREEN);
 
-	
+	CreateWorld();
+
 
 	float TableSizeX = 4.5f;
 	float TableSizeZ = 7.5f;
 	createRoundedBox(m_meshes["Table"], TableSizeX, 0.5f, TableSizeZ, m_tableCornerRadius, 8, CPU_WHITE);
 
-	cpu_entity* table = cpuEngine.CreateEntity();
-	table->pMesh = &m_meshes["Table"];
+	m_ptable = cpuEngine.CreateEntity();
+	m_ptable->pMesh = &m_meshes["Table"];
 
 	m_tableTexture = new cpu_texture();
 	m_tableTexture->Load("../../assets/table.png");
 
+
+
 	m_tableMaterial.pTexture = m_tableTexture;
-	table->pMaterial = &m_tableMaterial;
+	m_ptable->pMaterial = &m_tableMaterial;
+
+	m_ptable->transform.pos = { -24.f, 7.f, 21.f };
 
 	//scale de la table +-
-	m_min = { -TableSizeX, -TableSizeZ };
-	m_max = { TableSizeX, TableSizeZ };
+	m_min = { -24.f - TableSizeX, 21.f - TableSizeZ };
+	m_max = { -24.f + TableSizeX, 21.f + TableSizeZ };
 
 	float goalMarkRadiusX = m_goalHalfWidth / (m_max.x - m_min.x) * m_tableTexture->width;
 	float goalMarkRadiusY = m_goalMarkDepth / (m_max.y - m_min.y) * m_tableTexture->height;
 	fillEllipse(m_tableTexture, m_tableTexture->width * 0.5f, 0.f, goalMarkRadiusX, goalMarkRadiusY, 255, 0, 0);
 	fillEllipse(m_tableTexture, m_tableTexture->width * 0.5f, (float)m_tableTexture->height, goalMarkRadiusX, goalMarkRadiusY, 255, 0, 0);
-
-
-
+	
+	//ScorePanel
 	m_scorePanel = cpuEngine.CreateEntity();
 	m_scorePanel->pMesh = &m_meshes["WhiteCube"];
 
-	m_scorePanel->transform.sca.x = 1.f;
-	m_scorePanel->transform.sca.y = 2.5f;
-	m_scorePanel->transform.sca.z = 4.5f;
+	m_scorePanel->transform.sca.x = 2.f;
+	m_scorePanel->transform.sca.y = 4.5f;
+	m_scorePanel->transform.sca.z = 5.5f;
 
-	m_scorePanel->transform.pos.x = -7.f;
-	m_scorePanel->transform.pos.y = 1.75f;
-	m_scorePanel->transform.SetYPR(0.4f, 0, 0.3f);
+	m_scorePanel->transform.pos.x = -24.f;
+	m_scorePanel->transform.pos.y = 11.f;
+	m_scorePanel->transform.pos.z = 35.f;
+	m_scorePanel->transform.SetYPR(-1.5708f, 0.f, 0.f);
 
 	cpu_entity* outScorePanel = cpuEngine.CreateEntity();
 	outScorePanel->pMesh = &m_meshes["WhiteCube"];
 
-	outScorePanel->transform.sca.x = 1.f;
+	outScorePanel->transform.sca.x = 2.f;
 	outScorePanel->transform.sca.y = m_scorePanel->transform.sca.y + 0.1f;
 	outScorePanel->transform.sca.z = m_scorePanel->transform.sca.z + 0.1f;
 
-	outScorePanel->transform.pos.x = m_scorePanel->transform.pos.x - 0.1f;
+	outScorePanel->transform.pos.x = m_scorePanel->transform.pos.x;
 	outScorePanel->transform.pos.y = m_scorePanel->transform.pos.y;
-	outScorePanel->transform.SetYPR(0.4f, 0, 0.3f);
+	outScorePanel->transform.pos.z = m_scorePanel->transform.pos.z + 0.1f;
+	outScorePanel->transform.SetYPR(-1.5708f, 0.f, 0.f);
 
+	//RecordPanel
+	m_recordPanel = cpuEngine.CreateEntity();
+	m_recordPanel->pMesh = &m_meshes["WhiteCube"];
+
+	m_recordPanel->transform.sca.x = 1.f;
+	m_recordPanel->transform.sca.y = 2.5f;
+	m_recordPanel->transform.sca.z = 3.5f;
+
+	m_recordPanel->transform.pos.x = -35.f;
+	m_recordPanel->transform.pos.y = 11.f;
+	m_recordPanel->transform.pos.z = 28.f;
+
+	cpu_entity* outRecordPanel = cpuEngine.CreateEntity();
+	outRecordPanel->pMesh = &m_meshes["WhiteCube"];
+	outRecordPanel->transform.sca.x = m_recordPanel->transform.sca.x + 0.1f;
+	outRecordPanel->transform.sca.y = m_recordPanel->transform.sca.y + 0.1f;
+	outRecordPanel->transform.sca.z = m_recordPanel->transform.sca.z + 0.1f;
+
+	outRecordPanel->transform.pos.x = m_recordPanel->transform.pos.x-0.1f;
+	outRecordPanel->transform.pos.y = m_recordPanel->transform.pos.y;
+	outRecordPanel->transform.pos.z = m_recordPanel->transform.pos.z;
 
 	m_light.ambient = 0.5f;
 	cpuDevice.SetLight(&m_light);
 	m_playershuffle = cpuEngine.CreateEntity();
 	m_playershuffle->pMesh = &m_meshes["WhiteCylinder"];
-	m_playershuffle->transform.pos.y = 0.7f;
-	m_playershuffle->transform.pos.z = PLAYER_START_Z;
+	m_playershuffle->transform.pos.x = -24.f;
+	m_playershuffle->transform.pos.y = 7.5f;
+	m_playershuffle->transform.pos.z = 21.f - PLAYER_START_Z;
 
 	m_puck.entity = cpuEngine.CreateEntity();
 	m_puck.entity->pMesh = &m_meshes["GreenCylinder"];
-	m_puck.entity->transform.pos.y = 0.7f;
-	m_puck.entity->transform.pos.z = -SERVE_DISTANCE;
+	m_puck.entity->transform.pos.x = -24.f;
+	m_puck.entity->transform.pos.y = 7.5f;
+	m_puck.entity->transform.pos.z = 21.f;
 	m_puck.setMinMax(m_min, m_max, m_tableCornerRadius, m_goalHalfWidth);
 
 	//Camera
@@ -251,23 +328,37 @@ void GameScene::OnStart()
 	m_scoreMaterial.pTexture = m_scoreTexture;
 	m_scorePanel->pMaterial = &m_scoreMaterial;
 
-	updateTime("00:00");
-	updateName("PABLO", "GUEST");
-	updateScore(0, 0);
+	updateTime(m_scoreTexture, "00:00");
+	updateName(m_scoreTexture, "GUEST", "PABLO", 100);
+	updateScore(m_scoreTexture, 0, 0);
+
+	//Record
+	m_scoreFont.Create(64);
+	m_recordTexture = new cpu_texture();
+
+	m_recordTexture->width = 512;
+	m_recordTexture->height = 256;
+	m_recordTexture->count = m_recordTexture->width * m_recordTexture->height;
+	m_recordTexture->size = m_recordTexture->count * 4;
+	m_recordTexture->bgra = new byte[m_recordTexture->size];
+
+	m_recordMaterial.pTexture = m_recordTexture;
+	m_recordPanel->pMaterial = &m_recordMaterial;
+
+	updateName(m_recordTexture, "Win", "Loose", 40);
+	updateRecord(m_recordTexture, w, l);
 
 	//Particle
 	m_pParticle->active = false;
 
-
-
-	cpuEngine.GetParticleData()->Create(300000);
-
+	cpuEngine.GetParticleData()->Create(100000);
 	m_pParticle->rate = 1.0f;
+	m_pParticle->pos.x = -24.f;
+	m_pParticle->pos.y = 7.5f;
+	m_pParticle->pos.z = 21.f;
 	m_pParticle->durationMax = 1.0f;
 	m_pParticle->spread = 1.0f;
 	m_pParticle->spawnRadius = 15.f;
-
-
 }
 
 void GameScene::resetMouse()
@@ -383,29 +474,36 @@ GoalInfo GameScene::resolvePuckCollision(MovingCircle& puck, const MovingCircle&
 	return info;
 }
 
-void GameScene::updateTime(const std::string& time)
+void GameScene::updateTime(cpu_texture* texture, const std::string& time)
 {
 	XMFLOAT3 white = { 1.f, 1.f, 1.f };
-	fillRect(m_scoreTexture, 0, 0, m_scoreTexture->width, 96);
-	drawTextInRect(m_scoreTexture, &m_scoreFont, time.c_str(), SCORE_MARGIN, SCORE_MARGIN, m_scoreTexture->width - 2 * SCORE_MARGIN, 88, CPU_TEXT_CENTER, &white);
+	fillRect(texture, 0, 0, texture->width, 96);
+	drawTextInRect(texture, &m_scoreFont, time.c_str(), SCORE_MARGIN, SCORE_MARGIN, texture->width - 2 * SCORE_MARGIN, 88, CPU_TEXT_CENTER, &white);
 }
 
-void GameScene::updateName(const std::string& _leftName, const std::string& _rightName)
+void GameScene::updateName(cpu_texture* texture, const std::string& _leftName, const std::string& _rightName, int y)
 {
 	XMFLOAT3 yellow = { 1.f, 1.f, 0.f };
-	fillRect(m_scoreTexture, 0, 96, m_scoreTexture->width, 56);
-	drawTextInRect(m_scoreTexture, &m_scoreFont, _leftName.c_str(), SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 50, CPU_TEXT_CENTER, &yellow);
-	drawTextInRect(m_scoreTexture, &m_scoreFont, _rightName.c_str(), SCORE_HALF_W + SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 50, CPU_TEXT_CENTER, &yellow);
+	fillRect(texture, 0, 96, texture->width, 56);
+	drawTextInRect(texture, &m_scoreFont, _leftName.c_str(), SCORE_MARGIN, y, SCORE_HALF_W - 2 * SCORE_MARGIN, 50, CPU_TEXT_CENTER, &yellow);
+	drawTextInRect(texture, &m_scoreFont, _rightName.c_str(), SCORE_HALF_W + SCORE_MARGIN, y, SCORE_HALF_W - 2 * SCORE_MARGIN, 50, CPU_TEXT_CENTER, &yellow);
 }
 
-void GameScene::updateScore(int leftScore, int rightScore)
+void GameScene::updateScore(cpu_texture* texture, int leftScore, int rightScore)
 {
 	XMFLOAT3 red = { 1.f, 0.f, 0.f };
-	fillRect(m_scoreTexture, 0, 152, m_scoreTexture->width, m_scoreTexture->height - 152);
-	drawTextInRect(m_scoreTexture, &m_scoreFont, std::to_string(leftScore).c_str(), SCORE_MARGIN, 152, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
-	drawTextInRect(m_scoreTexture, &m_scoreFont, std::to_string(rightScore).c_str(), SCORE_HALF_W + SCORE_MARGIN, 152, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
+	fillRect(texture, 0, 152, texture->width, texture->height - 152);
+	drawTextInRect(texture, &m_scoreFont, std::to_string(leftScore).c_str(), SCORE_MARGIN, 152, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
+	drawTextInRect(texture, &m_scoreFont, std::to_string(rightScore).c_str(), SCORE_HALF_W + SCORE_MARGIN, 152, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
 }
 
+void GameScene::updateRecord(cpu_texture* texture, const std::string& leftRecord, const std::string& rightRecord)
+{
+	XMFLOAT3 red = { 1.f, 0.f, 0.f };
+	fillRect(texture, 0, 152, texture->width, texture->height - 152);
+	drawTextInRect(texture, &m_scoreFont, leftRecord.c_str(), SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
+	drawTextInRect(texture, &m_scoreFont, rightRecord.c_str(), SCORE_HALF_W + SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
+}
 void GameScene::OnUpdate()
 {
 	float dt = cpuTime.delta;
@@ -436,6 +534,8 @@ void GameScene::OnUpdate()
 	
 
 
+
+	//time counter
 	m_count += dt;
 	if (m_count >= 1.f) {
 		while (m_count >= 1.f) {
@@ -447,9 +547,15 @@ void GameScene::OnUpdate()
 		data += ":";
 		int sec = m_second % 60;
 		data += sec < 10 ? "0" + std::to_string(sec) : std::to_string(sec);
-		updateTime(data);
+		updateTime(m_scoreTexture, data);
 	}
 
+
+
+
+
+
+	//get mouse movement
 	XMFLOAT2 mousePos;
 	cpuEngine.GetCursor(mousePos);
 
@@ -461,10 +567,11 @@ void GameScene::OnUpdate()
 	deltaMousePos.x *= mouseSensitivity;
 	deltaMousePos.y *= mouseSensitivity;
 
-	XMFLOAT2 lastShufflePos = { m_playershuffle->transform.pos.x, m_playershuffle->transform.pos.z };
-
+	//get pad movement
 	XMFLOAT2 padMovement = gamepadMovement(dt);
 
+	//update shuffles pos
+	XMFLOAT2 lastShufflePos = { m_playershuffle->transform.pos.x, m_playershuffle->transform.pos.z };
 	XMFLOAT2 shufflePos = { m_playershuffle->transform.pos.x - deltaMousePos.x + padMovement.x, m_playershuffle->transform.pos.z + deltaMousePos.y + padMovement.y };
 	constrainShuffle(shufflePos, true);
 	m_playershuffle->transform.pos.x = shufflePos.x;
@@ -475,8 +582,48 @@ void GameScene::OnUpdate()
 	m_actualEnemy->pshuffle->transform.pos.x = actualEnemyPos.x;
 	m_actualEnemy->pshuffle->transform.pos.z = actualEnemyPos.y;
 
+
+	//debug, ##TODO: Remove
+	if (cpuInput.IsUp()) {
+		cpuEngine.GetCamera()->transform.pos.z += 0.1f;
+	}
+
+	if (cpuInput.IsDown()) {
+		cpuEngine.GetCamera()->transform.pos.z += -0.1f;
+	}
+
+	if (cpuInput.IsLeft()) {
+		cpuEngine.GetCamera()->transform.pos.x += -0.1f;
+	}
+
+	if (cpuInput.IsRight()) {
+		cpuEngine.GetCamera()->transform.pos.x += 0.1f;
+	}
+
+	if (cpuInput.vi.IsKey(VK_SPACE)) {
+		cpuEngine.GetCamera()->transform.pos.y += 0.1f;
+	}
+
+	if (cpuInput.vi.IsKey('C')) {
+		cpuEngine.GetCamera()->transform.pos.y -= 0.1f;
+	}
+
+	if (cpuInput.vi.IsKey('U')) {
+		cpuEngine.GetCamera()->transform.AddYPR(0.1f);
+	}
+	if (cpuInput.vi.IsKey('Y')) {
+		cpuEngine.GetCamera()->transform.AddYPR(-0.1f);
+	}
+
+
+
+	if (cpuInput.vi.IsKey(VK_ESCAPE)) {
+		SetPause();
+	}
+
+
 	XMFLOAT2 enemyVelocity = { 0.f, 0.f };
-	if (dt > epsilon)
+	if (dt > epsilon) // no devide by ~~ 0
 	{
 		XMFLOAT2 instantVelocity = { (shufflePos.x - lastShufflePos.x) / dt, (shufflePos.y - lastShufflePos.y) / dt };
 		float smoothing = 1.f - expf(-PLAYER_VELOCITY_SMOOTHING * dt);
@@ -489,19 +636,23 @@ void GameScene::OnUpdate()
 
 	XMFLOAT2 puckLastPos = { m_puck.getPosX(), m_puck.getPosZ() };
 
+	//puck movement
 	GoalInfo info = m_puck.update();
 
-	if (timer > 0)
+
+	//particule
+	if (m_particuleTimer > 0)
 	{
-		timer -= dt;
-		if (timer <= 0.f)
+		m_particuleTimer -= dt;
+		if (m_particuleTimer <= 0.f)
 			m_pParticle->active = false;
 	}
 
 
-	
+
 	XMFLOAT2 puckNewPos = { m_puck.getPosX(), m_puck.getPosZ() };
 
+	//collider detection data
 	MovingCircle puck{ puckLastPos, puckNewPos, m_puck.m_size };
 	MovingCircle player{ lastShufflePos, shufflePos, m_shuffleRadius };
 	MovingCircle enemy{ m_lastEnemyPos, actualEnemyPos, m_shuffleRadius };
@@ -516,14 +667,14 @@ void GameScene::OnUpdate()
 	if (info == GoalInfo::None || info == GoalInfo::Count) return;
 
 	if (info == GoalInfo::Player) {
-		m_scores.first++;
-	}
-	else if (info == GoalInfo::Enemy) {
 		m_scores.second++;
 	}
-	updateScore(m_scores.first, m_scores.second);
+	else if (info == GoalInfo::Enemy) {
+		m_scores.first++;
+	}
+	updateScore(m_scoreTexture, m_scores.first, m_scores.second);
 
-	timer = 1.f;
+	m_particuleTimer = 1.f;
 	float rumble = info == GoalInfo::Player ? GOAL_RUMBLE_CONCEDED : GOAL_RUMBLE_SCORED;
 	cpuInput.xi.ForceFeedback(rumble, rumble, GOAL_RUMBLE_DURATION);
 
@@ -580,7 +731,7 @@ void GameScene::OnRender(int pass)
 
 
 		XMFLOAT3 tint = { 1.0f, 1.0f, 0.8f };
-		cpuDevice.DrawText(&m_font, info.c_str(), (int)(cpuDevice.GetWidth() * 0.5f), 10, CPU_TEXT_CENTER, &tint);
+		cpuDevice.DrawText(&m_font, info.c_str(), (int)(cpuDevice.GetWidth() * 0.05f), 10, CPU_TEXT_CENTER, &tint);
 		break;
 	}
 	}
