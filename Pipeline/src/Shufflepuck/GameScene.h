@@ -51,6 +51,8 @@ private:
 
 	std::map<std::string, cpu_mesh> m_meshes;
 
+
+	int m_barmanIndex;
 	Puck m_puck;
 	shuffle* m_playershuffle = nullptr;
 	shuffle* m_enemyShuffle = nullptr;

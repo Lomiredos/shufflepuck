@@ -219,7 +219,7 @@ void GameScene::SetPause()
 	CameraMovingData toTable;
 	toTable.cameraEndPos = XMFLOAT3{ -32.f, 14.2f, 16.f };
 	toTable.cameraEndRot = XMFLOAT3{ -40.f, 12.2f, 16.f };
-	toTable.callBack = [](){ShowCursor(1);};
+	toTable.callBack = [&](){ShowCursor(1); m_animateBoys[m_barmanIndex].animName = "Idle_Talking";};
 	m_cameraTransform.push_back(toTable);
 }
 
@@ -238,7 +238,7 @@ void GameScene::SetColor(float r, float g, float b, float r1, float g1, float b1
 void GameScene::OnStart()
 {
 	
-	//AnimationStockage& animLoad = AnimationStockage::getInstance();
+	AnimationStockage& animLoad = AnimationStockage::getInstance();
 	
 	std::ifstream ReadW("../../src/Win.txt");
 	std::string w;
@@ -272,38 +272,39 @@ void GameScene::OnStart()
 	m_tableTexture = new cpu_texture();
 	m_tableTexture->Load("../../assets/table.png");
 
-	/*
+	
 	animBoy animTest;
-	//animTest.entity = cpuEngine.CreateEntity();
-	//animTest.animName = "Sitting_Idle";
-	//animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	//animTest.entity->transform.pos = { -10.f, 6.25f, 28.95f};
-	//animTest.entity->transform.Scale(3.f);
-	//animTest.entity->transform.SetYPR(-1.5f, 0.f, 0.f);
-	//m_animateBoys.push_back(animTest);
-
-	//animTest.entity = cpuEngine.CreateEntity();
-	//animTest.animName = "Sitting_Talking";
-	//animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	//animTest.entity->transform.pos = { -6.75f, 6.25f, 32.5f };
-	//animTest.entity->transform.Scale(3.f);
-	//m_animateBoys.push_back(animTest);
-
-	//animTest.entity = cpuEngine.CreateEntity();
-	//animTest.animName = "Sitting_Idle";
-	//animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	//animTest.entity->transform.pos = { -3.f, 6.25f, 28.90f};
-	//animTest.entity->transform.Scale(3.f);
-	//animTest.entity->transform.SetYPR(1.5f, 0.f, 0.f);
-	//m_animateBoys.push_back(animTest);
+	animTest.entity = cpuEngine.CreateEntity();
+	animTest.animName = "Sitting_Idle";
+	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
+	animTest.entity->transform.pos = { -10.f, 6.25f, 28.95f};
+	animTest.entity->transform.Scale(3.f);
+	animTest.entity->transform.SetYPR(-1.5f, 0.f, 0.f);
+	m_animateBoys.push_back(animTest);
 
 	animTest.entity = cpuEngine.CreateEntity();
-	animTest.animName = "Idle";
+	animTest.animName = "Sitting_Talking";
 	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	animTest.entity->transform.pos = { -24.f, 7.f, 29.f };
-	animTest.entity->transform.Scale(4.f);
+	animTest.entity->transform.pos = { -6.75f, 6.25f, 32.5f };
+	animTest.entity->transform.Scale(3.f);
 	m_animateBoys.push_back(animTest);
-	*/
+
+	animTest.entity = cpuEngine.CreateEntity();
+	animTest.animName = "Sitting_Idle";
+	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
+	animTest.entity->transform.pos = { -3.f, 6.25f, 28.90f};
+	animTest.entity->transform.Scale(3.f);
+	animTest.entity->transform.SetYPR(1.5f, 0.f, 0.f);
+	m_animateBoys.push_back(animTest);
+
+	animTest.animName = "Dance";
+	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
+	animTest.entity->transform.pos = { -45.f, 6.f, 10.f };
+	animTest.entity->transform.Scale(2.f);
+	animTest.entity->transform.SetYPR(-1.5f, 0.f, 0.f);
+	m_animateBoys.push_back(animTest);
+	m_barmanIndex = 3;
+	
 	
 	std::vector<XMFLOAT3> poss = { {-45, 6, 10}, {-45, 6, 10}, {-45, 6, 10} };
 
@@ -324,12 +325,6 @@ void GameScene::OnStart()
 	}
 
 
-	animTest.animName = "Dance";
-	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	animTest.entity->transform.pos = { -45.f, 6.f, 10.f};
-	animTest.entity->transform.Scale(4.f);
-	animTest.entity->transform.SetYPR(-1.5f, 0.f, 0.f);
-	m_animateBoys.push_back(animTest);
 
 	
 	m_tableMaterial.pTexture = m_tableTexture;
@@ -677,6 +672,16 @@ void GameScene::OnUpdate()
 
 	}
 
+	for (animBoy& boy : m_animateBoys)
+	{
+		boy.timer += dt;
+		if (boy.timer >= boy.inter) {
+			boy.timer = 0.f;
+			boy.count++;
+			if (boy.count >= boy.maxFrame) boy.count = 0;
+			boy.entity->pMesh = AnimationStockage::getInstance().getAnim(boy.animName)[boy.count];
+		}
+	}
 
 	
 	if (m_isPaused == true) return;
@@ -699,16 +704,7 @@ void GameScene::OnUpdate()
 	//get pad movement
 	XMFLOAT2 padMovement = gamepadMovement(dt);
 
-	for (animBoy& boy : m_animateBoys)
-	{
-		boy.timer += dt;
-		if (boy.timer >= boy.inter) {
-			boy.timer = 0.f;
-			boy.count++;
-			if (boy.count >= boy.maxFrame) boy.count = 0;
-			boy.entity->pMesh = AnimationStockage::getInstance().getAnim(boy.animName)[boy.count];
-		}
-	}
+
 
 
 	//time counter
