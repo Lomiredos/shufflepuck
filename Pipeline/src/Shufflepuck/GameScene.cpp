@@ -275,22 +275,38 @@ void GameScene::OnStart()
 
 
 	animBoy animTest;
+	//animTest.entity = cpuEngine.CreateEntity();
+	//animTest.animName = "Sitting_Idle";
+	//animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
+	//animTest.entity->transform.pos = { -10.f, 6.25f, 28.95f};
+	//animTest.entity->transform.Scale(3.f);
+	//animTest.entity->transform.SetYPR(-1.5f, 0.f, 0.f);
+	//m_animateBoys.push_back(animTest);
+
+	//animTest.entity = cpuEngine.CreateEntity();
+	//animTest.animName = "Sitting_Talking";
+	//animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
+	//animTest.entity->transform.pos = { -6.75f, 6.25f, 32.5f };
+	//animTest.entity->transform.Scale(3.f);
+	//m_animateBoys.push_back(animTest);
+
+	//animTest.entity = cpuEngine.CreateEntity();
+	//animTest.animName = "Sitting_Idle";
+	//animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
+	//animTest.entity->transform.pos = { -3.f, 6.25f, 28.90f};
+	//animTest.entity->transform.Scale(3.f);
+	//animTest.entity->transform.SetYPR(1.5f, 0.f, 0.f);
+	//m_animateBoys.push_back(animTest);
+
 	animTest.entity = cpuEngine.CreateEntity();
 	animTest.animName = "Dance";
 	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	animTest.entity->transform.pos = { -24.f, 11.f, 31.f };
+	animTest.entity->transform.pos = { -45.f, 6.f, 10.f};
 	animTest.entity->transform.Scale(4.f);
+	animTest.entity->transform.SetYPR(-1.5f, 0.f, 0.f);
 	m_animateBoys.push_back(animTest);
 
-	animTest;
-	animTest.entity = cpuEngine.CreateEntity();
-	animTest.animName = "Idle";
-	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	animTest.entity->transform.pos = { -24.f, 7.f, 29.f };
-	animTest.entity->transform.Scale(4.f);
-	m_animateBoys.push_back(animTest);
-
-
+	
 	m_tableMaterial.pTexture = m_tableTexture;
 	m_ptable->pMaterial = &m_tableMaterial;
 
@@ -373,12 +389,12 @@ void GameScene::OnStart()
 	cpuEngine.GetCamera()->transform.pos.x = -24.0f;
 	cpuEngine.GetCamera()->transform.pos.y = 14.2f;
 	cpuEngine.GetCamera()->transform.pos.z = 7.f;
-	cameraLookAt({ -24.f, 8.f, 21.f });
+	cameraLookAt({ -24.f, 14.2f, 7.f });
 
 
 	//Color
-	cpuEngine.m_skyColor = { 0.f,0.f,0.f };
-	cpuEngine.m_groundColor = { 0.f,0.f,0.f };
+	cpuEngine.m_skyColor = { 0, 191, 255 };
+	cpuEngine.m_groundColor = { 0, 191, 255 };
 
 
 	//hide cursor
@@ -721,10 +737,13 @@ void GameScene::OnUpdate()
 	}
 
 	if (cpuInput.vi.IsKey('U')) {
-		cpuEngine.GetCamera()->transform.AddYPR(0.1f);
+		cpuEngine.GetCamera()->transform.AddYPR(0.f, -0.01f, 0.f);
 	}
 	if (cpuInput.vi.IsKey('Y')) {
-		cpuEngine.GetCamera()->transform.AddYPR(-0.1f);
+		cpuEngine.GetCamera()->transform.AddYPR(-0.01f, 0.f, 0.f);
+	}
+	if (cpuInput.vi.IsKey('I')) {
+		cpuEngine.GetCamera()->transform.AddYPR(0.f, 0.f, -0.01f);
 	}
 
 
