@@ -232,6 +232,7 @@ void GameScene::SetPause()
 {
 	m_isPaused = true;
 
+	m_pParticle->pos = { -47.f, 10.5f, 21.f };
 	CameraMovingData toTable;
 	toTable.cameraEndPos = XMFLOAT3{ -30.f, 14.2f, 16.f };
 	toTable.cameraEndRot = XMFLOAT3{ -40.f, 12.2f, 16.f };
