@@ -8,6 +8,8 @@
 
 using shuffle = cpu_entity;
 
+
+
 struct animBoy {
 	cpu_entity* entity = nullptr;
 	std::string animName;
@@ -22,6 +24,8 @@ struct CameraMovingData {
 	std::optional<XMFLOAT3> cameraEndPos;
 	XMFLOAT3 cameraStartRot;
 	std::optional<XMFLOAT3> cameraEndRot;
+
+	std::optional<std::function<void()>> callBack;
 };
 
 struct MovingCircle {
@@ -49,6 +53,8 @@ private:
 
 	std::map<std::string, cpu_mesh> m_meshes;
 
+
+	int m_barmanIndex;
 	Puck m_puck;
 	shuffle* m_playershuffle = nullptr;
 	shuffle* m_enemyShuffle = nullptr;
@@ -63,7 +69,10 @@ private:
 	cpu_texture* m_scoreTexture = nullptr;
 	cpu_texture* m_recordTexture = nullptr;
 	cpu_texture* m_houseTexture = nullptr;
-
+	
+	std::vector<std::string> m_choices = { "Refaire une partie !", "Donne des infos !", "Partir d'ici !" };
+	std::vector<cpu_texture*> m_choicesTexture;
+	std::vector<cpu_material*> m_choicesMaterial;
 	cpu_material m_scoreMaterial;
 	cpu_material m_recordMaterial;
 	cpu_material m_tableMaterial;
