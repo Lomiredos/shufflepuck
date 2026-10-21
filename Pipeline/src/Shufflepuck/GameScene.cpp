@@ -105,33 +105,50 @@ std::optional<SweepHit> SweepCircleCircle(const MovingCircle& _a, const MovingCi
 
 void GameScene::WinOLoose() {
 
+	float dt = cpuTime.delta;
+
+
+	//time counter
+	m_count += dt;
+	if (m_count >= 1.f) {
+		while (m_count >= 1.f) {
+			m_count -= 1.f;
+			m_second++;
+		}
+	}
+
+	
 	if (m_scores.first == 10) {
 
 		std::ifstream ReadW("../../src/Win.txt");
 		std::string w;
 		getline(ReadW, w);
-		ReadW.close();
 
-		std::ofstream WhriteW("../../src/Win.txt");
-		WhriteW << "";
-		WhriteW.close();
+		if ( std::stoi(w) > m_second)
+		{
+			std::ofstream WhriteW("../../src/Win.txt");
+			WhriteW << m_second;
+			WhriteW.close();
+		}	
+
+		ReadW.close();
 	}
 	else if (m_scores.second == 10) {
 
 		std::ifstream ReadL("../../src/Lose.txt");
 		std::string l;
 		getline(ReadL, l);
-		ReadL.close();
 
-		std::ofstream WhriteL("../../src/Lose.txt");
-		WhriteL << "";
-		WhriteL.close();
+		if (std::stoi(l) > m_second)
+		{
+			std::ofstream WhriteL("../../src/Win.txt");
+			WhriteL << m_second;
+			WhriteL.close();
+		}
+
+		ReadL.close();
 	}
 	
-
-
-	
-
 }
 void GameScene::score(bool _playerConceded) {
 
@@ -139,6 +156,8 @@ void GameScene::score(bool _playerConceded) {
 		SetColor(0, 0, 0, 255, 0, 0, m_pParticle);
 	else
 		SetColor(0, 0, 255, 0, 255, 0, m_pParticle);
+
+	WinOLoose();
 
 	m_puck.entity->transform.pos = { -24.f, 7.5f , _playerConceded ? 21.f - SERVE_DISTANCE : 21.f + SERVE_DISTANCE };
 	m_puck.dir = { 0, 0 };
@@ -152,12 +171,13 @@ void GameScene::score(bool _playerConceded) {
 	m_playerVelocity = { 0.f, 0.f };
 	m_boostTimer = 0.f;
 
+
 }
 
 void GameScene::CreateWorld()
 {
 
-	std::vector<std::pair<std::string, std::string>> trucbidule = { {"BARREL.obj", "Barrel.png"}, {"FLOOR.obj", "Floor.png"}, {"STAIR.obj", "Stair.png"}, {"STOOL.obj", "Stool.png"} ,{"TABLE.obj", "Table.png"}, {"WALL.obj", "Wall.png"}, /*{"WINDOW.obj", "Window.png"}*/};
+	std::vector<std::pair<std::string, std::string>> trucbidule = { {"BARREL.obj", "Barrel.png"}, {"FLOOR.obj", "Floor.png"}, {"STAIR.obj", "Stair.png"}, {"STOOL.obj", "Stool.png"} ,{"TABLE.obj", "Table.png"}, {"WALL.obj", "Wall.png"}, {"BAR.obj", "Table.png"}};
 
 	for (size_t i = 0; i < trucbidule.size(); i++) {
 
@@ -510,10 +530,26 @@ void GameScene::updateScore(cpu_texture* texture, int leftScore, int rightScore)
 
 void GameScene::updateRecord(cpu_texture* texture, const std::string& leftRecord, const std::string& rightRecord)
 {
+	int left = std::stoi(leftRecord);
+	
+	int minutes = left / 60;
+	std::string data = minutes < 10 ? "0" + std::to_string(minutes) : std::to_string(minutes);
+	data += ":";
+	int sec = left % 60;
+	data += sec < 10 ? "0" + std::to_string(sec) : std::to_string(sec);
+	
 	XMFLOAT3 red = { 1.f, 0.f, 0.f };
 	fillRect(texture, 0, 152, texture->width, texture->height - 152);
-	drawTextInRect(texture, &m_scoreFont, leftRecord.c_str(), SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
-	drawTextInRect(texture, &m_scoreFont, rightRecord.c_str(), SCORE_HALF_W + SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
+	drawTextInRect(texture, &m_scoreFont, data.c_str(), SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
+	
+	int right = std::stoi(rightRecord);
+	minutes = right / 60;
+	data = minutes < 10 ? "0" + std::to_string(minutes) : std::to_string(minutes);
+	data += ":";
+	sec = left % 60;
+	data += sec < 10 ? "0" + std::to_string(sec) : std::to_string(sec);
+
+	drawTextInRect(texture, &m_scoreFont, data.c_str(), SCORE_HALF_W + SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
 }
 void GameScene::OnUpdate()
 {
@@ -533,12 +569,8 @@ void GameScene::OnUpdate()
 		int sec = m_second % 60;
 		data += sec < 10 ? "0" + std::to_string(sec) : std::to_string(sec);
 		updateTime(m_scoreTexture, data);
+
 	}
-
-
-
-
-
 
 	//get mouse movement
 	XMFLOAT2 mousePos;
