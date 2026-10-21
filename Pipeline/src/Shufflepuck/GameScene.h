@@ -137,6 +137,7 @@ private:
 	void updateScore(cpu_texture* texture, int leftScore, int rightScore);
 	void updateTime(cpu_texture* texture, const std::string& time);
 	void updateRecord(cpu_texture* texture, const std::string& leftScore, const std::string& rightScore);
+	void updateRecordName(cpu_texture* texture, const std::string& _leftName, const std::string& _rightName, int y);
 	void SetColor(float r, float g, float b, float r1, float g1, float b1, cpu_particle_emitter* emitter);
 	void WinOLoose();
 	void score(bool _playerConceded);
@@ -148,6 +149,7 @@ private:
 
 public:
 	void OnStart() override;
+	
 	void OnUpdate() override;
 	void OnExit() override;
 	void OnRender(int pass) override;

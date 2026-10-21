@@ -127,7 +127,7 @@ void GameScene::WinOLoose() {
 	}
 
 	
-	if (m_scores.first == 10) {
+	if (m_scores.first == 2) {
 
 		std::ifstream ReadW("../../src/Win.txt");
 		std::string w;
@@ -141,8 +141,9 @@ void GameScene::WinOLoose() {
 		}	
 
 		ReadW.close();
+		SetPause();
 	}
-	else if (m_scores.second == 10) {
+	else if (m_scores.second == 2) {
 
 		std::ifstream ReadL("../../src/Lose.txt");
 		std::string l;
@@ -156,6 +157,7 @@ void GameScene::WinOLoose() {
 		}
 
 		ReadL.close();
+		SetPause();
 	}
 	
 }
@@ -377,7 +379,7 @@ void GameScene::OnStart()
 
 	m_recordPanel->transform.sca.x = 1.f;
 	m_recordPanel->transform.sca.y = 2.5f;
-	m_recordPanel->transform.sca.z = 3.5f;
+	m_recordPanel->transform.sca.z = 4.5f;
 
 	m_recordPanel->transform.pos.x = -42.f;
 	m_recordPanel->transform.pos.y = 14.f;
@@ -460,7 +462,7 @@ void GameScene::OnStart()
 	m_recordMaterial.pTexture = m_recordTexture;
 	m_recordPanel->pMaterial = &m_recordMaterial;
 
-	updateName(m_recordTexture, "Win", "Loose", 40);
+	updateRecordName(m_recordTexture, "Win", "Loose", 40);
 	updateRecord(m_recordTexture, w, l);
 
 	//Particle
@@ -635,6 +637,14 @@ void GameScene::updateRecord(cpu_texture* texture, const std::string& leftRecord
 	data += sec < 10 ? "0" + std::to_string(sec) : std::to_string(sec);
 
 	drawTextInRect(texture, &m_scoreFont, data.c_str(), SCORE_HALF_W + SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
+}
+
+void GameScene::updateRecordName(cpu_texture* texture, const std::string& _leftName, const std::string& _rightName, int y)
+{
+	XMFLOAT3 yellow = { 1.f, 1.f, 0.f };
+	fillRect(texture, 0, 0, texture->width, 200);
+	drawTextInRect(texture, &m_scoreFont, _leftName.c_str(), SCORE_MARGIN, y, SCORE_HALF_W - 2 * SCORE_MARGIN, 50, CPU_TEXT_CENTER, &yellow);
+	drawTextInRect(texture, &m_scoreFont, _rightName.c_str(), SCORE_HALF_W + SCORE_MARGIN, y, SCORE_HALF_W - 2 * SCORE_MARGIN, 50, CPU_TEXT_CENTER, &yellow);
 }
 void GameScene::OnUpdate()
 {
