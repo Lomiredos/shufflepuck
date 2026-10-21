@@ -124,11 +124,47 @@ void GameScene::score(bool _playerConceded) {
 
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void GameScene::CreateWorld()
 {
 
-	std::vector<std::pair<std::string, std::string>> trucbidule = { {"BARREL.obj", "Barrel.png"}, {"FLOOR.obj", "Floor1.png"}, {"STAIR.obj", "Stair.png"}, {"STOOL.obj", "Stair.png"} ,{"TABLE.obj", "Stair.png"}, {"WALL.obj", "Wall.png"}, {"WINDOW.obj", "Window.png"} };
-
+	std::vector<std::pair<std::string, std::string>> trucbidule = { {"BARREL.obj", "Barrel.png"}, {"FLOOR.obj", "Floor1.png"}, {"STAIR.obj", "Stair.png"}, {"STOOL.obj", "Stair1.png"} ,{"TABLE.obj", "Table.png"}, {"WALL.obj", "Wall.png"}, {"WINDOW.obj", "Window.png"} };
 
 	for (size_t i = 0; i < trucbidule.size(); i++) {
 
