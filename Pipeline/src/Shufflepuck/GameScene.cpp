@@ -217,7 +217,7 @@ void GameScene::SetPause()
 	m_isPaused = true;
 
 	CameraMovingData toTable;
-	toTable.cameraEndPos = XMFLOAT3{ -32.f, 14.2f, 16.f };
+	toTable.cameraEndPos = XMFLOAT3{ -30.f, 14.2f, 16.f };
 	toTable.cameraEndRot = XMFLOAT3{ -40.f, 12.2f, 16.f };
 	toTable.callBack = [&](){ShowCursor(1); m_animateBoys[m_barmanIndex].animName = "Idle_Talking";};
 	m_cameraTransform.push_back(toTable);
@@ -290,29 +290,6 @@ void GameScene::OnStart()
 	m_animateBoys.push_back(animTest);
 
 	animTest.entity = cpuEngine.CreateEntity();
-	animTest.animName = "Sitting_Talking";
-	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	animTest.entity->transform.pos = { -3.f, 6.25f, 28.90f};
-	animTest.entity->transform.Scale(3.f);
-	animTest.entity->transform.SetYPR(1.5f, 0.f, 0.f);
-	m_animateBoys.push_back(animTest);
-
-	animTest.entity = cpuEngine.CreateEntity();
-	animTest.animName = "Sitting_Idle";
-	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	animTest.entity->transform.pos = { -47.f, 6.f, 10.f};
-	animTest.entity->transform.Scale(4.f);
-	animTest.entity->transform.SetYPR(-1.5f, 0.f, 0.f);
-	m_animateBoys.push_back(animTest);
-
-	animTest.entity = cpuEngine.CreateEntity();
-	animTest.animName = "Sitting_Talking";
-	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	animTest.entity->transform.pos = { -6.75f, 6.25f, 32.5f };
-	animTest.entity->transform.Scale(3.f);
-	m_animateBoys.push_back(animTest);
-
-	animTest.entity = cpuEngine.CreateEntity();
 	animTest.animName = "Sitting_Idle";
 	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
 	animTest.entity->transform.pos = { -3.f, 6.25f, 28.90f};
@@ -322,14 +299,14 @@ void GameScene::OnStart()
 
 	animTest.animName = "Dance";
 	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	animTest.entity->transform.pos = { -45.f, 6.f, 10.f };
+	animTest.entity->transform.pos = { -47.f, 6.f, 10.f };
 	animTest.entity->transform.Scale(2.f);
 	animTest.entity->transform.SetYPR(-1.5f, 0.f, 0.f);
 	m_animateBoys.push_back(animTest);
 	m_barmanIndex = 3;
 	
 	
-	std::vector<XMFLOAT3> poss = { {-45, 6, 10}, {-45, 6, 10}, {-45, 6, 10} };
+	std::vector<XMFLOAT3> poss = { {-47, 16, 16}, {-47, 14, 16}, {-47, 12, 16} };
 
 	int i = 0;
 	for (const std::string& c : m_choices) {
@@ -344,6 +321,8 @@ void GameScene::OnStart()
 		e->pMesh = &m_meshes["WhiteCube"];
 		e->pMaterial = material;
 		e->transform.pos = poss[i];
+		e->transform.sca.z = 5;
+		e->transform.sca.x = 0.01;
 		i++;
 	}
 

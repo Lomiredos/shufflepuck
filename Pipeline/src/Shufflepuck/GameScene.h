@@ -8,6 +8,8 @@
 
 using shuffle = cpu_entity;
 
+
+
 struct animBoy {
 	cpu_entity* entity = nullptr;
 	std::string animName;
@@ -68,7 +70,7 @@ private:
 	cpu_texture* m_recordTexture = nullptr;
 	cpu_texture* m_houseTexture = nullptr;
 	
-	std::vector<std::string> m_choices = { "Refaire une partie !", "En apprendre plus sur l'histoir du jeu !", "Partir d'ici !" };
+	std::vector<std::string> m_choices = { "Refaire une partie !", "Donne des infos !", "Partir d'ici !" };
 	std::vector<cpu_texture*> m_choicesTexture;
 	std::vector<cpu_material*> m_choicesMaterial;
 	cpu_material m_scoreMaterial;
