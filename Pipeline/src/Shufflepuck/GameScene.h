@@ -3,9 +3,26 @@
 #include "Puck.h"
 #include "Enemy.h"
 #include <map>
+#include <deque>
+#include <optional>
 
 using shuffle = cpu_entity;
 
+struct animBoy {
+	cpu_entity* entity = nullptr;
+	std::string animName;
+	int count = 0;
+	int maxFrame = 1;
+	float inter = 0.06f;
+	float timer = 0.f;
+};
+
+struct CameraMovingData {
+	XMFLOAT3 cameraStartPos;
+	std::optional<XMFLOAT3> cameraEndPos;
+	XMFLOAT3 cameraStartRot;
+	std::optional<XMFLOAT3> cameraEndRot;
+};
 
 struct MovingCircle {
 	XMFLOAT2 lastPos;
@@ -56,6 +73,7 @@ private:
 
 	Enemy* m_actualEnemy = nullptr;
 
+	std::vector<animBoy> m_animateBoys;
 
 	XMFLOAT2 m_lastMousePos = { 0.f, 0.f };
 	XMFLOAT2 m_lastEnemyPos = { 0.f, 0.f };
@@ -65,13 +83,20 @@ private:
 	float m_boostCooldown = 0.f;
 	XMFLOAT2 m_min;
 	XMFLOAT2 m_max;
-	float m_tableCornerRadius = 0.5f; // coins arrondis : mesh + collisions
-	float m_shuffleRadius = 0.35f;     // rayon du cylindre WhiteCylinder
+	float m_tableCornerRadius = 0.5f; 
+	float m_shuffleRadius = 0.35f;     
 	float m_goalHalfWidth = 1.5f;
 	float m_goalMarkDepth = 1.f;
 
 	cpu_particle_emitter* m_pParticle = cpuEngine.CreateParticleEmitter();
-	
+
+	std::deque<CameraMovingData> m_cameraTransform;
+	XMFLOAT3 m_cameraLookOn = { 0.f, 0.f, 0.f };
+
+	float m_tT = 0.f;
+	float m_tR = 0.f;
+
+	float timer = 0.0f;
 
 	std::vector<cpu_texture*> m_textureHouse;
 	std::vector<cpu_material*> m_materialHouse;
@@ -110,6 +135,7 @@ private:
 	void CreateWorld();
 
 	void SetPause();
+	void cameraLookAt(const XMFLOAT3& lookOn);
 
 public:
 	void OnStart() override;

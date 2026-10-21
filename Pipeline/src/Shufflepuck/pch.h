@@ -20,6 +20,7 @@
 #include "Enemy.h"
 #include "SceneManager.h"
 #include "GameScene.h"
+#include "AnimationStockage.h"
 #include <fstream>
 
 #endif

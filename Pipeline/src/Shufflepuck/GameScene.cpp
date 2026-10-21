@@ -45,6 +45,13 @@ static void fillEllipse(cpu_texture* pTexture, float centerX, float centerY, flo
 	}
 }
 
+XMFLOAT3 interpolate(const XMFLOAT3& _actu, const XMFLOAT3& _next, float _t) {
+
+	XMFLOAT3 result;
+	XMStoreFloat3(&result, DirectX::XMVectorLerp(XMLoadFloat3(&_actu), XMLoadFloat3(&_next), _t));
+	return result;
+}
+
 static const int SCORE_MARGIN = 8;
 static const int SCORE_HALF_W = 256;
 static const float epsilon = 1e-6f;
@@ -60,6 +67,8 @@ static const float GOAL_RUMBLE_CONCEDED = 1.f;
 static const float GOAL_RUMBLE_SCORED = 0.5f;
 static const float GOAL_RUMBLE_DURATION = 0.4f;
 
+static const float CAMERA_MOVE_DURATION = 1.f;
+static const float CAMERA_ROTATE_DURATION = 1.f;
 
 std::optional<SweepHit> SweepCircleCircle(const MovingCircle& _a, const MovingCircle& _b) {
 
@@ -206,8 +215,21 @@ void GameScene::CreateWorld()
 }
 void GameScene::SetPause()
 {
+	m_isPaused = true;
+
+	CameraMovingData toTable;
+	toTable.cameraEndPos = XMFLOAT3{ -32.f, 14.2f, 16.f };
+	toTable.cameraEndRot = XMFLOAT3{ -32.f, 14.2f, 16.f };
+	m_cameraTransform.push_back(toTable);
+
 
 }
+void GameScene::cameraLookAt(const XMFLOAT3& lookOn)
+{
+	m_cameraLookOn = lookOn;
+	cpuEngine.GetCamera()->transform.LookAt(lookOn.x, lookOn.y, lookOn.z);
+}
+
 void GameScene::SetColor(float r, float g, float b, float r1, float g1, float b1, cpu_particle_emitter* emitter)
 {
 	emitter->colorMin = { r, g, b };
@@ -216,6 +238,8 @@ void GameScene::SetColor(float r, float g, float b, float r1, float g1, float b1
 
 void GameScene::OnStart()
 {
+	
+	AnimationStockage& animLoad = AnimationStockage::getInstance();
 	
 	std::ifstream ReadW("../../src/Win.txt");
 	std::string w;
@@ -238,6 +262,7 @@ void GameScene::OnStart()
 
 	CreateWorld();
 
+
 	float TableSizeX = 4.5f;
 	float TableSizeZ = 7.5f;
 	createRoundedBox(m_meshes["Table"], TableSizeX, 0.5f, TableSizeZ, m_tableCornerRadius, 8, CPU_WHITE);
@@ -248,6 +273,22 @@ void GameScene::OnStart()
 	m_tableTexture = new cpu_texture();
 	m_tableTexture->Load("../../assets/table.png");
 
+
+	animBoy animTest;
+	animTest.entity = cpuEngine.CreateEntity();
+	animTest.animName = "Dance";
+	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
+	animTest.entity->transform.pos = { -24.f, 11.f, 31.f };
+	animTest.entity->transform.Scale(4.f);
+	m_animateBoys.push_back(animTest);
+
+	animTest;
+	animTest.entity = cpuEngine.CreateEntity();
+	animTest.animName = "Idle";
+	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
+	animTest.entity->transform.pos = { -24.f, 7.f, 29.f };
+	animTest.entity->transform.Scale(4.f);
+	m_animateBoys.push_back(animTest);
 
 
 	m_tableMaterial.pTexture = m_tableTexture;
@@ -327,10 +368,13 @@ void GameScene::OnStart()
 	m_puck.setMinMax(m_min, m_max, m_tableCornerRadius, m_goalHalfWidth);
 
 	//Camera
+
+
 	cpuEngine.GetCamera()->transform.pos.x = -24.0f;
 	cpuEngine.GetCamera()->transform.pos.y = 14.2f;
 	cpuEngine.GetCamera()->transform.pos.z = 7.f;
-	cpuEngine.GetCamera()->transform.LookAt(-24.f, 8.f, 21.f);
+	cameraLookAt({ -24.f, 8.f, 21.f });
+
 
 	//Color
 	cpuEngine.m_skyColor = { 0.f,0.f,0.f };
@@ -554,6 +598,57 @@ void GameScene::updateRecord(cpu_texture* texture, const std::string& leftRecord
 void GameScene::OnUpdate()
 {
 	float dt = cpuTime.delta;
+	cpu_camera* cam = cpuEngine.GetCamera();
+
+
+	if (m_cameraTransform.empty() == false) {
+		CameraMovingData& data = m_cameraTransform.front();
+		if (data.cameraEndPos.has_value()) {
+			if (m_tT == 0.f)
+				data.cameraStartPos = cam->transform.pos;
+			m_tT = std::min(m_tT + dt / CAMERA_MOVE_DURATION, 1.f);
+			cam->transform.pos = interpolate(data.cameraStartPos, *data.cameraEndPos, m_tT);
+			if (data.cameraEndRot.has_value() == false)
+				cameraLookAt(m_cameraLookOn);
+			if (m_tT >= 1.f) {
+				m_tT = 0.f;
+				data.cameraEndPos = std::nullopt;
+			}
+		}
+
+		if (data.cameraEndRot.has_value()) {
+			if (m_tR == 0.f)
+				data.cameraStartRot = m_cameraLookOn;
+			m_tR = std::min(m_tR + dt / CAMERA_ROTATE_DURATION, 1.f);
+			XMFLOAT3 look = interpolate(data.cameraStartRot, *data.cameraEndRot, m_tR);
+			cameraLookAt(look);
+			if (m_tR >= 1.f) {
+				m_tR = 0.f;
+				data.cameraEndRot = std::nullopt;
+			}
+		}
+
+
+		if (data.cameraEndPos.has_value() == false && data.cameraEndRot.has_value() == false) {
+			m_cameraTransform.pop_front();
+		}
+
+	}
+	
+	if (m_isPaused == true) return;
+
+
+
+	for (animBoy& boy : m_animateBoys)
+	{
+		boy.timer += dt;
+		if (boy.timer >= boy.inter) {
+			boy.timer = 0.f;
+			boy.count++;
+			if (boy.count >= boy.maxFrame) boy.count = 0;
+			boy.entity->pMesh = AnimationStockage::getInstance().getAnim(boy.animName)[boy.count];
+		}
+	}
 
 
 	//time counter
@@ -697,7 +792,6 @@ void GameScene::OnUpdate()
 
 	score(info == GoalInfo::Player);
 
-
 }
 
 void GameScene::OnExit()
@@ -742,6 +836,7 @@ void GameScene::OnRender(int pass)
 	{
 		std::string info = CPU_STR(cpuTime.fps) + " fps";
 
+		info += CPU_STR(m_tT);
 
 
 		//Tu m'aimerais si j'étais un papillon ?
