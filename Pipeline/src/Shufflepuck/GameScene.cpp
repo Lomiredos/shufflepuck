@@ -103,6 +103,36 @@ std::optional<SweepHit> SweepCircleCircle(const MovingCircle& _a, const MovingCi
 
 }
 
+void GameScene::WinOLoose() {
+
+	if (m_scores.first == 10) {
+
+		std::ifstream ReadW("../../src/Win.txt");
+		std::string w;
+		getline(ReadW, w);
+		ReadW.close();
+
+		std::ofstream WhriteW("../../src/Win.txt");
+		WhriteW << "";
+		WhriteW.close();
+	}
+	else if (m_scores.second == 10) {
+
+		std::ifstream ReadL("../../src/Lose.txt");
+		std::string l;
+		getline(ReadL, l);
+		ReadL.close();
+
+		std::ofstream WhriteL("../../src/Lose.txt");
+		WhriteL << "";
+		WhriteL.close();
+	}
+	
+
+
+	
+
+}
 void GameScene::score(bool _playerConceded) {
 
 	if (_playerConceded)
@@ -124,47 +154,10 @@ void GameScene::score(bool _playerConceded) {
 
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void GameScene::CreateWorld()
 {
 
-	std::vector<std::pair<std::string, std::string>> trucbidule = { {"BARREL.obj", "Barrel.png"}, {"FLOOR.obj", "Floor1.png"}, {"STAIR.obj", "Stair.png"}, {"STOOL.obj", "Stair1.png"} ,{"TABLE.obj", "Table.png"}, {"WALL.obj", "Wall.png"}, {"WINDOW.obj", "Window.png"} };
+	std::vector<std::pair<std::string, std::string>> trucbidule = { {"BARREL.obj", "Barrel.png"}, {"FLOOR.obj", "Floor.png"}, {"STAIR.obj", "Stair.png"}, {"STOOL.obj", "Stool.png"} ,{"TABLE.obj", "Table.png"}, {"WALL.obj", "Wall.png"}, /*{"WINDOW.obj", "Window.png"}*/};
 
 	for (size_t i = 0; i < trucbidule.size(); i++) {
 
@@ -214,18 +207,8 @@ void GameScene::OnStart()
 	getline(ReadL, l);
 	ReadL.close();
 
-	//std::ofstream WriteW("../../src/Win.txt");
-
-	//WriteW.close();
-
-	//std::ofstream WriteL("../../src/Lose.txt");
-	//WriteL << "";
-	//WriteL.close();
-
-
 	//Font
 	m_font.Create(cpuDevice.GetHeight() <= 512 ? 14 : 28);
-
 
 	m_meshes["RedCube"].CreateCube(0.5f, CPU_RED);
 	m_meshes["BlueCube"].CreateCube(0.5f, CPU_BLUE);
@@ -452,6 +435,7 @@ GoalInfo GameScene::resolvePuckCollision(MovingCircle& puck, const MovingCircle&
 		remainingTime = (1.0f - hit->t) * dt;
 		swept = true;
 	}
+
 	else
 	{
 		XMVECTOR otherPos = XMLoadFloat2(&other.newPos);
@@ -690,9 +674,11 @@ void GameScene::OnExit()
 	cpuDevice.SetDefaultLight();
 	delete(m_emptyTexture);
 	delete(m_scoreTexture);
+	delete(m_recordTexture);
 	delete(m_tableTexture);
 	m_emptyTexture = nullptr;
 	m_scoreTexture = nullptr;
+	m_recordTexture = nullptr;
 	m_tableTexture = nullptr;
 	if (m_actualEnemy) {
 		delete(m_actualEnemy);
