@@ -1,5 +1,6 @@
 #pragma once
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -9,6 +10,14 @@ struct cpu_font;
 struct cpu_texture;
 struct cpu_material;
 
+enum class MenuChoice {
+	Resume,
+	NewGame,
+	Credits,
+	Quit,
+	Count
+};
+
 class BarMenu {
 public:
 	BarMenu();
@@ -16,17 +25,27 @@ public:
 
 	void create(cpu_mesh* _pCube, cpu_font* _pFont);
 
-	// -1 si rien
-	int update();
+	// "Reprendre" seulement si on est venu avec echap
+	void showResume(bool _visible);
+
+	std::optional<MenuChoice> update();
+	void clearHover();
 
 private:
-	std::vector<std::string> m_choices = { "Refaire une partie !", "Donne des infos !", "Partir d'ici !" };
-	std::vector<std::unique_ptr<cpu_texture>> m_textures;
-	std::vector<std::unique_ptr<cpu_material>> m_materials;
-	std::vector<cpu_entity*> m_buttons;
+	struct Button {
+		MenuChoice choice;
+		std::string label;
+		cpu_entity* entity = nullptr;
+		std::unique_ptr<cpu_texture> texture;
+		std::unique_ptr<cpu_material> material;
+		bool visible = true;
+	};
+
+	std::vector<Button> m_buttons;
 	cpu_font* m_pFont = nullptr;
 	int m_hovered = -1;
 
+	void layout();
 	int findHovered() const;
 	void drawButton(int _index, bool _hovered);
 };

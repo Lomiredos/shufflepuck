@@ -122,7 +122,17 @@ void Pablo::clampToZone(XMFLOAT2& pos) const {
 	pushInsideRoundedRect(pos, pPuck->min, pPuck->max, pPuck->cornerRadius, shuffleRadius);
 }
 
+void Pablo::setPaused(bool _paused) {
+	m_paused = _paused;
+	velocity = { 0.f, 0.f };
+}
+
 void Pablo::applyVelocity(float dt) {
+	if (m_paused) {
+		velocity = { 0.f, 0.f };
+		return;
+	}
+
 	XMFLOAT2 pos = getPos();
 	XMFLOAT2 next = add(pos, scale(velocity, dt));
 	XMFLOAT2 clamped = next;

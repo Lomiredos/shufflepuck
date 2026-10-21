@@ -16,6 +16,8 @@ public:
 
 	void Update();
 
+	virtual void setPaused(bool _paused) {}
+
 	cpu_entity* GetEntity() const { return m_pEntity; }
 
 

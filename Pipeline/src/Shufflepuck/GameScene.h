@@ -12,6 +12,13 @@
 #include "Match.h"
 #include "GoalFx.h"
 
+enum class SceneState {
+	Playing,
+	Moving,	// cam en mouvement, pas d'input
+	BarMenu,
+	Credits
+};
+
 class GameScene : public Scene {
 private:
 	TableConfig m_table;
@@ -31,13 +38,26 @@ private:
 	Match m_match;
 	GoalFx m_goalFx;
 
-	bool m_isPaused = false;
+	SceneState m_state = SceneState::Playing;
+	bool m_canResume = false;
 	bool m_recordSaved = false;
 
 	void createMeshes();
 	void createTable();
+
+	void updatePlaying(float _dt);
+	void updateBarMenu();
+	void updateCredits();
 	void handleGoal(GoalInfo _goal);
-	void setPause();
+
+	void goToBar(bool _canResume);
+	void goToTable();
+	void goToCredits();
+	void backFromCredits();
+	void leaveBar();
+	void newGame();
+
+	bool isClickOrEscape() const;
 
 public:
 	void OnStart() override;

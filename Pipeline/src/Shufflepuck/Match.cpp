@@ -36,6 +36,7 @@ void Match::spawnEnemy()
 	m_enemyShuffle->transform.pos = m_table.onSurface(m_table.playerStartOffsetZ);
 	m_lastEnemyPos = { m_enemyShuffle->transform.pos.x, m_enemyShuffle->transform.pos.z };
 	m_enemy = std::make_unique<T>(m_enemyShuffle, &m_puck, m_playerShuffle, m_table.shuffleRadius);
+	m_enemy->setPaused(m_paused);
 }
 
 void Match::constrainShuffle(XMFLOAT2& _pos, bool _playerSide) const
@@ -118,11 +119,35 @@ void Match::onGoal(GoalInfo _goal)
 
 void Match::serve(bool _playerConceded)
 {
-	m_puck.entity->transform.pos = m_table.onSurface(_playerConceded ? -m_table.serveDistance : m_table.serveDistance);
+	resetPositions(_playerConceded ? -m_table.serveDistance : m_table.serveDistance);
+}
+
+void Match::restart()
+{
+	m_playerScore = 0;
+	m_enemyScore = 0;
+	m_clock = 0.f;
+	m_seconds = 0;
+	resetPositions(0.f);
+}
+
+void Match::resetPositions(float _puckOffsetZ)
+{
+	m_puck.entity->transform.pos = m_table.onSurface(_puckOffsetZ);
 	m_puck.dir = { 0, 0 };
 	m_puck.speed = 0.f;
 
 	spawnEnemy<Pablo>();
 	m_playerShuffle->transform.pos = m_table.onSurface(-m_table.playerStartOffsetZ);
+	m_playerVelocity = { 0.f, 0.f };
+}
+
+void Match::setPaused(bool _paused)
+{
+	m_paused = _paused;
+	m_enemy->setPaused(_paused);
+
+	// evite un gros saut de vitesse a la reprise
+	m_lastEnemyPos = { m_enemyShuffle->transform.pos.x, m_enemyShuffle->transform.pos.z };
 	m_playerVelocity = { 0.f, 0.f };
 }

@@ -2,6 +2,27 @@
 #include "GameScene.h"
 #include "MeshUtils.h"
 
+static const XMFLOAT3 TABLE_VIEW_POS = { -24.f, 14.2f, 7.f };
+static const XMFLOAT3 TABLE_VIEW_LOOK = { -24.f, 14.2f, 21.f };
+
+static const XMFLOAT3 BAR_VIEW_POS = { -30.f, 14.2f, 16.f };
+static const XMFLOAT3 BAR_VIEW_LOOK = { -40.f, 12.2f, 16.f };
+
+// porte dans le mur derriere le joueur
+static const XMFLOAT3 DOOR_FRONT_POS = { -30.f, 11.f, 11.f };
+static const XMFLOAT3 DOOR_LOOK = { -30.f, 10.5f, 0.f };
+static const XMFLOAT3 OUTSIDE_POS = { -30.f, 10.5f, 1.f };
+static const XMFLOAT3 OUTSIDE_LOOK = { -30.f, 10.5f, -10.f };
+
+// credits : on passe devant la table, derriere il y aura un npc
+static const XMFLOAT3 CREDITS_PATH_1 = { -31.f, 13.5f, 10.f };
+static const XMFLOAT3 CREDITS_PATH_2 = { -16.f, 13.f, 10.f };
+static const XMFLOAT3 CREDITS_VIEW_POS = { -15.f, 12.f, 24.f };
+static const XMFLOAT3 CREDITS_VIEW_LOOK = { -6.5f, 8.f, 29.5f };
+
+static const float CAMERA_SPEED = 10.f;
+static const float DOOR_SPEED = 6.f;
+
 static void fillEllipse(cpu_texture* pTexture, float centerX, float centerY, float radiusX, float radiusY, byte r, byte g, byte b)
 {
 	if (pTexture->bgra == nullptr || radiusX <= 0.f || radiusY <= 0.f) return;
@@ -50,7 +71,7 @@ void GameScene::OnStart()
 	m_light.ambient = 0.5f;
 	cpuDevice.SetLight(&m_light);
 
-	m_camera.place({ m_table.center.x, 14.2f, 7.f }, { m_table.center.x, 14.2f, 7.f });
+	m_camera.place(TABLE_VIEW_POS, TABLE_VIEW_LOOK);
 
 	cpuEngine.m_skyColor = { 0, 191, 255 };
 	cpuEngine.m_groundColor = { 0, 191, 255 };
@@ -83,18 +104,84 @@ void GameScene::createTable()
 	fillEllipse(&m_tableTexture, m_tableTexture.width * 0.5f, (float)m_tableTexture.height, goalMarkRadiusX, goalMarkRadiusY, 255, 0, 0);
 }
 
-void GameScene::setPause()
-{
-	m_isPaused = true;
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	CameraMove toBar;
-	toBar.endPos = XMFLOAT3{ -30.f, 14.2f, 16.f };
-	toBar.endLookAt = XMFLOAT3{ -40.f, 12.2f, 16.f };
-	toBar.onDone = [this]() {
+void GameScene::goToBar(bool _canResume)
+{
+	m_state = SceneState::Moving;
+	m_canResume = _canResume;
+	m_match.setPaused(true);
+	m_menu.showResume(_canResume);
+
+	m_camera.queueTo(BAR_VIEW_POS, BAR_VIEW_LOOK, CAMERA_SPEED, [this]() {
 		ShowCursor(TRUE);
 		m_environment.setAnim(m_environment.barmanIndex(), "Idle_Talking");
-	};
-	m_camera.queue(toBar);
+		m_state = SceneState::BarMenu;
+	});
+}
+
+void GameScene::goToTable()
+{
+	m_state = SceneState::Moving;
+	m_menu.clearHover();
+	ShowCursor(FALSE);
+	m_environment.setAnim(m_environment.barmanIndex(), "Dance");
+
+	m_camera.queueTo(TABLE_VIEW_POS, TABLE_VIEW_LOOK, CAMERA_SPEED, [this]() {
+		m_player.reset();
+		m_match.setPaused(false);
+		m_state = SceneState::Playing;
+	});
+}
+
+void GameScene::newGame()
+{
+	m_match.restart();
+	m_recordSaved = false;
+	m_scoreboard.setTime(0);
+	m_scoreboard.setScore(0, 0);
+	goToTable();
+}
+
+void GameScene::goToCredits()
+{
+	m_state = SceneState::Moving;
+	m_menu.clearHover();
+
+	m_camera.queueTo(CREDITS_PATH_1, { CREDITS_PATH_1.x, 12.5f, 0.f }, CAMERA_SPEED);
+	m_camera.queueTo(CREDITS_PATH_2, CREDITS_VIEW_LOOK, CAMERA_SPEED);
+	m_camera.queueTo(CREDITS_VIEW_POS, CREDITS_VIEW_LOOK, CAMERA_SPEED, [this]() {
+		m_state = SceneState::Credits;
+	});
+}
+
+void GameScene::backFromCredits()
+{
+	m_state = SceneState::Moving;
+
+	m_camera.queueTo(CREDITS_PATH_2, CREDITS_PATH_1, CAMERA_SPEED);
+	m_camera.queueTo(CREDITS_PATH_1, BAR_VIEW_LOOK, CAMERA_SPEED);
+	m_camera.queueTo(BAR_VIEW_POS, BAR_VIEW_LOOK, CAMERA_SPEED, [this]() {
+		m_state = SceneState::BarMenu;
+	});
+}
+
+void GameScene::leaveBar()
+{
+	m_state = SceneState::Moving;
+	m_menu.clearHover();
+
+	m_camera.queueTo(DOOR_FRONT_POS, DOOR_LOOK, DOOR_SPEED);
+	m_camera.queueTo(OUTSIDE_POS, OUTSIDE_LOOK, DOOR_SPEED, []() {
+		cpuEngine.Quit();
+	});
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+bool GameScene::isClickOrEscape() const
+{
+	return cpuInput.vi.IsKeyPressed(VK_ESCAPE) || cpuInput.vi.IsKeyPressed(VK_LBUTTON);
 }
 
 void GameScene::handleGoal(GoalInfo _goal)
@@ -106,13 +193,61 @@ void GameScene::handleGoal(GoalInfo _goal)
 	m_scoreboard.setScore(m_match.playerScore(), m_match.enemyScore());
 	m_goalFx.trigger(playerConceded);
 
-	if (m_match.isOver() && m_recordSaved == false) {
+	if (m_match.isOver() == false) return;
+
+	if (m_recordSaved == false) {
 		m_recordSaved = true;
 		if (m_records.submit(m_match.playerWon(), m_match.seconds())) {
 			Records records = m_records.load();
 			m_scoreboard.setRecords(records.win, records.lose);
 		}
 	}
+
+	// partie finie -> bar, sans reprendre
+	goToBar(false);
+}
+
+void GameScene::updatePlaying(float _dt)
+{
+	m_camera.updateDebug();
+
+	if (cpuInput.vi.IsKeyPressed(VK_ESCAPE)) {
+		goToBar(true);
+		return;
+	}
+
+	XMFLOAT2 playerMove = m_player.readMovement(_dt, 2.f * m_table.halfX);
+	GoalInfo goal = m_match.update(_dt, playerMove);
+	m_scoreboard.setTime(m_match.seconds());
+
+	if (goal != GoalInfo::None)
+		handleGoal(goal);
+}
+
+void GameScene::updateBarMenu()
+{
+	if (m_canResume && cpuInput.vi.IsKeyPressed(VK_ESCAPE)) {
+		goToTable();
+		return;
+	}
+
+	std::optional<MenuChoice> choice = m_menu.update();
+	if (choice.has_value() == false) return;
+
+	switch (*choice)
+	{
+	case MenuChoice::Resume:  goToTable(); break;
+	case MenuChoice::NewGame: newGame(); break;
+	case MenuChoice::Credits: goToCredits(); break;
+	case MenuChoice::Quit:    leaveBar(); break;
+	default: break;
+	}
+}
+
+void GameScene::updateCredits()
+{
+	if (isClickOrEscape())
+		backFromCredits();
 }
 
 void GameScene::OnUpdate()
@@ -121,24 +256,15 @@ void GameScene::OnUpdate()
 
 	m_camera.update(dt);
 	m_environment.update(dt);
-	m_menu.update();
-
-	if (m_isPaused) return;
-
-	m_camera.updateDebug();
-	if (cpuInput.vi.IsKey(VK_ESCAPE)) {
-		setPause();
-		return;
-	}
-
-	XMFLOAT2 playerMove = m_player.readMovement(dt, 2.f * m_table.halfX);
-	GoalInfo goal = m_match.update(dt, playerMove);
-
 	m_goalFx.update(dt);
-	m_scoreboard.setTime(m_match.seconds());
 
-	if (goal != GoalInfo::None)
-		handleGoal(goal);
+	switch (m_state)
+	{
+	case SceneState::Playing: updatePlaying(dt); break;
+	case SceneState::BarMenu: updateBarMenu(); break;
+	case SceneState::Credits: updateCredits(); break;
+	case SceneState::Moving:  break;
+	}
 }
 
 void GameScene::OnExit()

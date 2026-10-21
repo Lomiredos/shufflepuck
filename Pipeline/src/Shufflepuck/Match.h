@@ -21,6 +21,9 @@ public:
 
 	void onGoal(GoalInfo _goal);
 
+	void restart();
+	void setPaused(bool _paused);
+
 	int seconds() const { return m_seconds; }
 	int playerScore() const { return m_playerScore; }
 	int enemyScore() const { return m_enemyScore; }
@@ -42,11 +45,13 @@ private:
 	int m_enemyScore = 0;
 	float m_clock = 0.f;
 	int m_seconds = 0;
+	bool m_paused = false;
 
 	template<typename T>
 	void spawnEnemy();
 
 	void serve(bool _playerConceded);
+	void resetPositions(float _puckOffsetZ);
 	void constrainShuffle(XMFLOAT2& _pos, bool _playerSide) const;
 	void updatePlayerVelocity(const XMFLOAT2& _lastPos, const XMFLOAT2& _newPos, float _dt);
 };

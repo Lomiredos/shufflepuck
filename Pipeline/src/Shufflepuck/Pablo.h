@@ -47,6 +47,9 @@ public:
 
 	cpu_fsm<Pablo>* GetFSM() const { return m_pFSM; }
 
+	// la fsm tourne meme en pause, on bloque juste le deplacement
+	void setPaused(bool _paused) override;
+
 	XMFLOAT2 getPos() const;
 	XMFLOAT2 getPuckPos() const;
 	XMFLOAT2 getPuckVelocity() const;
@@ -60,6 +63,7 @@ public:
 
 private:
 	cpu_fsm<Pablo>* m_pFSM = nullptr;
+	bool m_paused = false;
 
 	void applyVelocity(float dt);
 
