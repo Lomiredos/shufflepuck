@@ -211,7 +211,6 @@ void GameScene::CreateWorld()
 
 	}
 
-
 }
 void GameScene::SetPause()
 {
@@ -220,10 +219,10 @@ void GameScene::SetPause()
 	CameraMovingData toTable;
 	toTable.cameraEndPos = XMFLOAT3{ -32.f, 14.2f, 16.f };
 	toTable.cameraEndRot = XMFLOAT3{ -40.f, 12.2f, 16.f };
+	toTable.callBack = [](){ShowCursor(1);};
 	m_cameraTransform.push_back(toTable);
-
-
 }
+
 void GameScene::cameraLookAt(const XMFLOAT3& lookOn)
 {
 	m_cameraLookOn = lookOn;
@@ -282,6 +281,24 @@ void GameScene::OnStart()
 	animTest.entity->transform.Scale(4.f);
 	m_animateBoys.push_back(animTest);
 	*/
+	
+	std::vector<XMFLOAT3> poss = { {-45, 6, 10}, {-45, 6, 10}, {-45, 6, 10} };
+
+	int i = 0;
+	for (const std::string& c : m_choices) {
+		cpu_texture* texture = new cpu_texture();
+		createTextureWithText(texture, &m_font, c.c_str());
+		m_choicesTexture.push_back(texture);
+		cpu_material* material = new cpu_material();
+		material->pTexture = texture;
+		m_choicesMaterial.push_back(material);
+		
+		cpu_entity* e = cpuEngine.CreateEntity();
+		e->pMesh = &m_meshes["WhiteCube"];
+		e->pMaterial = material;
+		e->transform.pos = poss[i];
+		i++;
+	}
 
 
 	m_tableMaterial.pTexture = m_tableTexture;
@@ -374,9 +391,7 @@ void GameScene::OnStart()
 	cpuEngine.m_groundColor = { 0.f,0.f,0.f };
 
 
-	//hide cursor
-	m_emptyTexture = new cpu_texture();
-	cpuEngine.SetCursor(m_emptyTexture);
+	ShowCursor(0);
 	resetMouse();
 
 	setEnemy<Pablo>();
@@ -623,10 +638,18 @@ void GameScene::OnUpdate()
 
 
 		if (data.cameraEndPos.has_value() == false && data.cameraEndRot.has_value() == false) {
+			
+			if (data.callBack.has_value()) data.callBack.value()();
 			m_cameraTransform.pop_front();
+			
 		}
 
 	}
+
+
+	
+	if (m_isPaused == true) return;
+
 
 
 	//get mouse movement
@@ -644,11 +667,6 @@ void GameScene::OnUpdate()
 
 	//get pad movement
 	XMFLOAT2 padMovement = gamepadMovement(dt);
-
-	
-	if (m_isPaused == true) return;
-
-
 
 	for (animBoy& boy : m_animateBoys)
 	{
@@ -677,21 +695,6 @@ void GameScene::OnUpdate()
 		updateTime(m_scoreTexture, data);
 
 	}
-
-	//get mouse movement
-	XMFLOAT2 mousePos;
-	cpuEngine.GetCursor(mousePos);
-
-	XMFLOAT2 deltaMousePos;
-	DirectX::XMStoreFloat2(&deltaMousePos, XMLoadFloat2(&m_lastMousePos) - XMLoadFloat2(&mousePos));
-	resetMouse();
-
-	float mouseSensitivity = (m_max.x - m_min.x) / cpuDevice.GetWidth();
-	deltaMousePos.x *= mouseSensitivity;
-	deltaMousePos.y *= mouseSensitivity;
-
-	//get pad movement
-	XMFLOAT2 padMovement = gamepadMovement(dt);
 
 	//update shuffles pos
 	XMFLOAT2 lastShufflePos = { m_playershuffle->transform.pos.x, m_playershuffle->transform.pos.z };
@@ -735,24 +738,6 @@ void GameScene::OnUpdate()
 	if (cpuInput.vi.IsKey(VK_ESCAPE)) {
 		SetPause();
 	}
-
-
-
-
-
-
-	//update shuffles pos
-	XMFLOAT2 lastShufflePos = { m_playershuffle->transform.pos.x, m_playershuffle->transform.pos.z };
-	XMFLOAT2 shufflePos = { m_playershuffle->transform.pos.x - deltaMousePos.x + padMovement.x, m_playershuffle->transform.pos.z + deltaMousePos.y + padMovement.y };
-	constrainShuffle(shufflePos, true);
-	m_playershuffle->transform.pos.x = shufflePos.x;
-	m_playershuffle->transform.pos.z = shufflePos.y;
-
-	XMFLOAT2 actualEnemyPos = { m_actualEnemy->pshuffle->transform.pos.x, m_actualEnemy->pshuffle->transform.pos.z };
-	constrainShuffle(actualEnemyPos, false);
-	m_actualEnemy->pshuffle->transform.pos.x = actualEnemyPos.x;
-	m_actualEnemy->pshuffle->transform.pos.z = actualEnemyPos.y;
-
 
 	
 

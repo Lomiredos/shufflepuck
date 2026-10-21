@@ -22,6 +22,8 @@ struct CameraMovingData {
 	std::optional<XMFLOAT3> cameraEndPos;
 	XMFLOAT3 cameraStartRot;
 	std::optional<XMFLOAT3> cameraEndRot;
+
+	std::optional<std::function<void()>> callBack;
 };
 
 struct MovingCircle {
@@ -63,7 +65,10 @@ private:
 	cpu_texture* m_scoreTexture = nullptr;
 	cpu_texture* m_recordTexture = nullptr;
 	cpu_texture* m_houseTexture = nullptr;
-
+	
+	std::vector<std::string> m_choices = { "Refaire une partie !", "En apprendre plus sur l'histoir du jeu !", "Partir d'ici !" };
+	std::vector<cpu_texture*> m_choicesTexture;
+	std::vector<cpu_material*> m_choicesMaterial;
 	cpu_material m_scoreMaterial;
 	cpu_material m_recordMaterial;
 	cpu_material m_tableMaterial;
