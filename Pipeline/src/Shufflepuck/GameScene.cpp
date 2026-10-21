@@ -305,7 +305,13 @@ void GameScene::OnStart()
 	m_animateBoys.push_back(animTest);
 	m_barmanIndex = 3;
 	
-	
+	animTest.entity = cpuEngine.CreateEntity();
+	animTest.animName = "Idle";
+	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
+	animTest.entity->transform.pos = { -24.25f, 7.f, 29.5f };
+	animTest.entity->transform.Scale(4.f);
+	m_animateBoys.push_back(animTest);
+
 	std::vector<XMFLOAT3> poss = { {-47, 16, 16}, {-47, 14, 16}, {-47, 12, 16} };
 
 	int i = 0;
@@ -316,7 +322,7 @@ void GameScene::OnStart()
 		cpu_material* material = new cpu_material();
 		material->pTexture = texture;
 		m_choicesMaterial.push_back(material);
-		
+
 		cpu_entity* e = cpuEngine.CreateEntity();
 		e->pMesh = &m_meshes["WhiteCube"];
 		e->pMaterial = material;
@@ -326,15 +332,6 @@ void GameScene::OnStart()
 		i++;
 	}
 
-
-	animTest.entity = cpuEngine.CreateEntity();
-	animTest.animName = "Idle";
-	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	animTest.entity->transform.pos = { -24.25f, 7.f, 29.5f };
-	animTest.entity->transform.Scale(4.f);
-	m_animateBoys.push_back(animTest);
-
-	
 	m_tableMaterial.pTexture = m_tableTexture;
 	m_ptable->pMaterial = &m_tableMaterial;
 
@@ -365,9 +362,9 @@ void GameScene::OnStart()
 	cpu_entity* outScorePanel = cpuEngine.CreateEntity();
 	outScorePanel->pMesh = &m_meshes["WhiteCube"];
 
-	outScorePanel->transform.sca.x = m_scorePanel->transform.sca.x + 0.1f;
+	outScorePanel->transform.sca.x = m_scorePanel->transform.sca.x;
 	outScorePanel->transform.sca.y = m_scorePanel->transform.sca.y + 0.1f;
-	outScorePanel->transform.sca.z = m_scorePanel->transform.sca.z;
+	outScorePanel->transform.sca.z = m_scorePanel->transform.sca.z + 0.1f;
 
 	outScorePanel->transform.pos.x = m_scorePanel->transform.pos.x - 0.1f;
 	outScorePanel->transform.pos.y = m_scorePanel->transform.pos.y;
@@ -382,19 +379,21 @@ void GameScene::OnStart()
 	m_recordPanel->transform.sca.y = 2.5f;
 	m_recordPanel->transform.sca.z = 3.5f;
 
-	m_recordPanel->transform.pos.x = -35.f;
-	m_recordPanel->transform.pos.y = 11.f;
-	m_recordPanel->transform.pos.z = 28.f;
+	m_recordPanel->transform.pos.x = -42.f;
+	m_recordPanel->transform.pos.y = 14.f;
+	m_recordPanel->transform.pos.z = 20.f;
+	m_recordPanel->transform.SetYPR(1.f, 0.f, 0.f);
 
 	cpu_entity* outRecordPanel = cpuEngine.CreateEntity();
 	outRecordPanel->pMesh = &m_meshes["WhiteCube"];
-	outRecordPanel->transform.sca.x = m_recordPanel->transform.sca.x + 0.1f;
+	outRecordPanel->transform.sca.x = m_recordPanel->transform.sca.x;
 	outRecordPanel->transform.sca.y = m_recordPanel->transform.sca.y + 0.1f;
 	outRecordPanel->transform.sca.z = m_recordPanel->transform.sca.z + 0.1f;
 
-	outRecordPanel->transform.pos.x = m_recordPanel->transform.pos.x-0.1f;
+	outRecordPanel->transform.pos.x = m_recordPanel->transform.pos.x - 0.1f;
 	outRecordPanel->transform.pos.y = m_recordPanel->transform.pos.y;
-	outRecordPanel->transform.pos.z = m_recordPanel->transform.pos.z;
+	outRecordPanel->transform.pos.z = m_recordPanel->transform.pos.z + 0.1f;
+	outRecordPanel->transform.SetYPR(1.f, 0.f, 0.f);
 
 	m_light.ambient = 0.5f;
 	cpuDevice.SetLight(&m_light);
@@ -601,7 +600,7 @@ void GameScene::updateTime(cpu_texture* texture, const std::string& time)
 void GameScene::updateName(cpu_texture* texture, const std::string& _leftName, const std::string& _rightName, int y)
 {
 	XMFLOAT3 yellow = { 1.f, 1.f, 0.f };
-	fillRect(texture, 0, 96, texture->width, 56);
+	fillRect(texture, 0, 96, texture->width, 96);
 	drawTextInRect(texture, &m_scoreFont, _leftName.c_str(), SCORE_MARGIN, y, SCORE_HALF_W - 2 * SCORE_MARGIN, 50, CPU_TEXT_CENTER, &yellow);
 	drawTextInRect(texture, &m_scoreFont, _rightName.c_str(), SCORE_HALF_W + SCORE_MARGIN, y, SCORE_HALF_W - 2 * SCORE_MARGIN, 50, CPU_TEXT_CENTER, &yellow);
 }
@@ -632,7 +631,7 @@ void GameScene::updateRecord(cpu_texture* texture, const std::string& leftRecord
 	minutes = right / 60;
 	data = minutes < 10 ? "0" + std::to_string(minutes) : std::to_string(minutes);
 	data += ":";
-	sec = left % 60;
+	sec = right % 60;
 	data += sec < 10 ? "0" + std::to_string(sec) : std::to_string(sec);
 
 	drawTextInRect(texture, &m_scoreFont, data.c_str(), SCORE_HALF_W + SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
