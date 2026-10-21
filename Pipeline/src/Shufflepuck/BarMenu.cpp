@@ -3,7 +3,6 @@
 
 static const XMFLOAT3 BUTTON_POSITIONS[] = { { -47.f, 16.f, 16.f }, { -47.f, 14.f, 16.f }, { -47.f, 12.f, 16.f } };
 
-// Definis ici car cpu_texture / cpu_material sont incomplets dans le header
 BarMenu::BarMenu() = default;
 BarMenu::~BarMenu() = default;
 
@@ -48,7 +47,6 @@ int BarMenu::update()
 	if (hovered == m_hovered)
 		return hovered;
 
-	// On ne redessine que les boutons qui changent d'etat
 	if (m_hovered != -1) drawButton(m_hovered, false);
 	if (hovered != -1) drawButton(hovered, true);
 	m_hovered = hovered;

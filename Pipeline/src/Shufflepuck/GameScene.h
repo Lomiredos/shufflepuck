@@ -12,7 +12,6 @@
 #include "Match.h"
 #include "GoalFx.h"
 
-// Scene de jeu : assemble le bar, la table et la partie contre Pablo.
 class GameScene : public Scene {
 private:
 	TableConfig m_table;

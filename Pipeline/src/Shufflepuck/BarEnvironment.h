@@ -9,7 +9,6 @@ struct cpu_mesh;
 struct cpu_texture;
 struct cpu_material;
 
-// Personnage anime image par image (un mesh .obj par frame).
 struct AnimatedCharacter {
 	cpu_entity* entity = nullptr;
 	std::string animName;
@@ -19,7 +18,6 @@ struct AnimatedCharacter {
 	float timer = 0.f;
 };
 
-// Decor du bar (.obj textures) et personnages animes (clients + barman).
 class BarEnvironment {
 public:
 	BarEnvironment();

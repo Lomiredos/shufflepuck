@@ -4,7 +4,6 @@
 struct cpu_mesh;
 struct cpu_entity;
 
-// Panneau score (temps, noms, scores) et panneau des records, dessines dans des textures.
 class Scoreboard {
 public:
 	void create(cpu_mesh* _pCube);

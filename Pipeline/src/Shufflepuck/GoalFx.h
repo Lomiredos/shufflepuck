@@ -2,7 +2,6 @@
 
 struct cpu_particle_emitter;
 
-// Effets d'un but : gerbe de particules et vibration de la manette.
 class GoalFx {
 public:
 	void create(const XMFLOAT3& _pos);

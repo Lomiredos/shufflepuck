@@ -9,7 +9,6 @@ struct cpu_font;
 struct cpu_texture;
 struct cpu_material;
 
-// Boutons 3D du bar, surlignes en rouge quand le curseur les survole.
 class BarMenu {
 public:
 	BarMenu();
@@ -17,7 +16,7 @@ public:
 
 	void create(cpu_mesh* _pCube, cpu_font* _pFont);
 
-	// Met a jour le survol. Renvoie l'index du bouton survole, -1 sinon.
+	// -1 si rien
 	int update();
 
 private:

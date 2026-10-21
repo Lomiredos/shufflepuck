@@ -1,16 +1,15 @@
 #pragma once
 
 struct Records {
-	int win = -1;	// meilleur temps de victoire en secondes, -1 = aucun
-	int lose = -1;	// meilleur temps de defaite en secondes, -1 = aucun
+	int win = -1;	// -1 = pas de record
+	int lose = -1;
 };
 
-// Records persistants dans src/Win.txt et src/Lose.txt (le plus petit temps gagne).
 class RecordStore {
 public:
 	Records load() const;
 
-	// Enregistre le temps si c'est un nouveau record. Renvoie true si le fichier a change.
+	// true si nouveau record
 	bool submit(bool _won, int _seconds) const;
 
 private:

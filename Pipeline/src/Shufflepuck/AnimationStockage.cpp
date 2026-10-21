@@ -25,7 +25,7 @@ void AnimationStockage::loadAllMesh()
 
         if (entry.is_directory() == false) continue;
 
-        // l'ordre de directory_iterator n'est pas garanti : on trie les frames par nom (000.obj, 001.obj...)
+        // trie sinon les frames sont pas forcement dans l'ordre
         std::vector<fs::path> framePaths;
         for (const auto& frame : fs::directory_iterator(entry.path())) {
             if (frame.is_regular_file() && frame.path().extension() == ".obj")

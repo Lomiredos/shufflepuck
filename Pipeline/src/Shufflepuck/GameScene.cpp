@@ -77,7 +77,6 @@ void GameScene::createTable()
 	table->pMaterial = &m_tableMaterial;
 	table->transform.pos = m_table.center;
 
-	// marques rouges des buts, en haut et en bas de la texture
 	float goalMarkRadiusX = m_table.goalHalfWidth / (2.f * m_table.halfX) * m_tableTexture.width;
 	float goalMarkRadiusY = m_table.goalMarkDepth / (2.f * m_table.halfZ) * m_tableTexture.height;
 	fillEllipse(&m_tableTexture, m_tableTexture.width * 0.5f, 0.f, goalMarkRadiusX, goalMarkRadiusY, 255, 0, 0);

@@ -34,7 +34,6 @@ void CameraDirector::update(float _dt)
 	cpu_camera* cam = cpuEngine.GetCamera();
 	CameraMove& move = m_moves.front();
 
-	// Position et point vise s'interpolent en parallele, chacun sur sa propre duree
 	if (move.endPos.has_value()) {
 		if (m_tPos == 0.f)
 			m_startPos = cam->transform.pos;

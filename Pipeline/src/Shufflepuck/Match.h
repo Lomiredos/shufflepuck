@@ -8,7 +8,6 @@ struct cpu_entity;
 struct cpu_mesh;
 using shuffle = cpu_entity;
 
-// Une partie : palet, poignees, adversaire, scores et chrono.
 class Match {
 public:
 	static constexpr int WIN_SCORE = 10;
@@ -18,10 +17,8 @@ public:
 
 	void create(const TableConfig& _table, cpu_mesh* _pShuffleMesh, cpu_mesh* _pPuckMesh);
 
-	// Avance la partie d'une frame. _playerMove : deplacement voulu de la poignee du joueur.
 	GoalInfo update(float _dt, const XMFLOAT2& _playerMove);
 
-	// Applique un but : score, remise en jeu, nouvel adversaire.
 	void onGoal(GoalInfo _goal);
 
 	int seconds() const { return m_seconds; }

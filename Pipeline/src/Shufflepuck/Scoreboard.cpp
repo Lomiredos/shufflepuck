@@ -7,7 +7,6 @@ static const int SCORE_HALF_W = 256;
 static const int TEXTURE_W = 512;
 static const int TEXTURE_H = 256;
 
-// Bandes horizontales de la texture du score
 static const int TIME_ROW_H = 96;
 static const int NAME_ROW_Y = 96;
 static const int NAME_ROW_H = 56;
@@ -65,14 +64,14 @@ void Scoreboard::create(cpu_mesh* _pCube)
 	m_scoreMaterial.pTexture = &m_scoreTexture;
 	m_recordMaterial.pTexture = &m_recordTexture;
 
-	// Panneau du score, face a la table, avec son cadre blanc derriere
+	//ScorePanel
 	XMFLOAT3 scorePos = { -24.f, 11.f, 35.f };
 	XMFLOAT3 scoreScale = { 2.f, 4.5f, 5.5f };
 	createPanel(_pCube, scorePos, scoreScale, PANEL_YAW, &m_scoreMaterial);
 	createPanel(_pCube, { scorePos.x, scorePos.y, scorePos.z + FRAME_PADDING },
 		{ scoreScale.x, scoreScale.y + FRAME_PADDING, scoreScale.z + FRAME_PADDING }, PANEL_YAW, nullptr);
 
-	// Panneau des records, sur le mur de gauche
+	//RecordPanel
 	XMFLOAT3 recordPos = { -35.f, 11.f, 28.f };
 	XMFLOAT3 recordScale = { 1.f, 2.5f, 3.5f };
 	createPanel(_pCube, recordPos, recordScale, 0.f, &m_recordMaterial);

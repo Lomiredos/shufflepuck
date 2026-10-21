@@ -2,7 +2,7 @@
 #include <cstdio>
 #include <string>
 
-// 75 -> "01:15", valeur negative -> "--:--"
+// 75 -> 01:15
 inline std::string formatMinSec(int seconds)
 {
 	if (seconds < 0) return "--:--";

@@ -5,7 +5,7 @@
 struct PabloTuning {
 	struct Idle {
 		float lemniscateSize = 2.2f;
-		float lemniscateOffsetZ = 4.5f;	// depuis le centre de la table, vers le but de Pablo
+		float lemniscateOffsetZ = 4.5f;
 		float speed = 2.5f;
 		float acceleration = 8.f;
 	} idle;

@@ -6,8 +6,8 @@ static const char* TEXTURE_PATH = "../../assets/Textures/";
 static const float DECOR_SCALE = 3.f;
 
 struct DecorPiece {
-	const char* mesh;		// sans extension, dans DECOR_PATH
-	const char* texture;	// dans TEXTURE_PATH
+	const char* mesh;
+	const char* texture;
 };
 
 static const DecorPiece DECOR[] = {
@@ -20,7 +20,6 @@ static const DecorPiece DECOR[] = {
 	{ "BAR",    "Table.png" },
 };
 
-// Definis ici car cpu_texture / cpu_material sont incomplets dans le header
 BarEnvironment::BarEnvironment() = default;
 BarEnvironment::~BarEnvironment() = default;
 

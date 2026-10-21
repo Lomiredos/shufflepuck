@@ -35,7 +35,6 @@ XMFLOAT2 PlayerController::mouseMovement(float _tableWidth)
 	XMFLOAT2 delta = { m_lastMousePos.x - mousePos.x, m_lastMousePos.y - mousePos.y };
 	recenterMouse();
 
-	// la largeur de l'ecran correspond a la largeur de la table
 	float sensitivity = _tableWidth / cpuDevice.GetWidth();
 	return { -delta.x * sensitivity, delta.y * sensitivity };
 }

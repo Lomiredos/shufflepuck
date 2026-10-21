@@ -7,7 +7,6 @@
 static const float epsilon = 1e-6f;
 static const float PLAYER_VELOCITY_SMOOTHING = 30.f;
 
-// Definis ici car Enemy est incomplet pour unique_ptr dans le header
 Match::Match() = default;
 Match::~Match() = default;
 
@@ -59,21 +58,20 @@ void Match::updatePlayerVelocity(const XMFLOAT2& _lastPos, const XMFLOAT2& _newP
 
 GoalInfo Match::update(float _dt, const XMFLOAT2& _playerMove)
 {
-	// chrono
+	//time counter
 	m_clock += _dt;
 	while (m_clock >= 1.f) {
 		m_clock -= 1.f;
 		m_seconds++;
 	}
 
-	// poignee du joueur
+	//update shuffles pos
 	XMFLOAT2 lastPlayerPos = { m_playerShuffle->transform.pos.x, m_playerShuffle->transform.pos.z };
 	XMFLOAT2 playerPos = { lastPlayerPos.x + _playerMove.x, lastPlayerPos.y + _playerMove.y };
 	constrainShuffle(playerPos, true);
 	m_playerShuffle->transform.pos.x = playerPos.x;
 	m_playerShuffle->transform.pos.z = playerPos.y;
 
-	// poignee adverse (deplacee par sa machine a etats)
 	XMFLOAT2 enemyPos = { m_enemyShuffle->transform.pos.x, m_enemyShuffle->transform.pos.z };
 	constrainShuffle(enemyPos, false);
 	m_enemyShuffle->transform.pos.x = enemyPos.x;
@@ -86,7 +84,7 @@ GoalInfo Match::update(float _dt, const XMFLOAT2& _playerMove)
 		enemyVelocity = { (enemyPos.x - m_lastEnemyPos.x) / _dt, (enemyPos.y - m_lastEnemyPos.y) / _dt };
 	}
 
-	// palet
+	//puck movement
 	XMFLOAT2 puckLastPos = { m_puck.getPosX(), m_puck.getPosZ() };
 	GoalInfo info = m_puck.update();
 	XMFLOAT2 puckNewPos = { m_puck.getPosX(), m_puck.getPosZ() };
@@ -120,7 +118,6 @@ void Match::onGoal(GoalInfo _goal)
 
 void Match::serve(bool _playerConceded)
 {
-	// le palet repart du cote de celui qui a encaisse
 	m_puck.entity->transform.pos = m_table.onSurface(_playerConceded ? -m_table.serveDistance : m_table.serveDistance);
 	m_puck.dir = { 0, 0 };
 	m_puck.speed = 0.f;

@@ -1,12 +1,9 @@
 #pragma once
 
-// Lit la souris (curseur recentre a chaque frame) et la manette (stick + boost).
 class PlayerController {
 public:
-	// Recentre la souris et annule le boost en cours.
 	void reset();
 
-	// Deplacement voulu de la poignee sur la table cette frame (x, z), en unites monde.
 	XMFLOAT2 readMovement(float _dt, float _tableWidth);
 
 private:

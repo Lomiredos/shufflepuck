@@ -3,14 +3,12 @@
 #include <functional>
 #include <optional>
 
-// Un deplacement de camera : position et/ou point vise, puis callback optionnel a la fin.
 struct CameraMove {
 	std::optional<XMFLOAT3> endPos;
 	std::optional<XMFLOAT3> endLookAt;
 	std::function<void()> onDone;
 };
 
-// Joue une file de deplacements de camera, l'un apres l'autre.
 class CameraDirector {
 public:
 	void place(const XMFLOAT3& _pos, const XMFLOAT3& _lookAt);
@@ -20,7 +18,7 @@ public:
 
 	void update(float _dt);
 
-	// Camera libre au clavier, uniquement en Debug.
+	//debug
 	void updateDebug();
 
 private:
