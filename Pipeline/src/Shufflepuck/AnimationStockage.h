@@ -17,6 +17,7 @@ private:
 	AnimationStockage() {
 		loadAllMesh();
 	}
+	~AnimationStockage();
 
 	void loadAllMesh();
 
