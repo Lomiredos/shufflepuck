@@ -67,6 +67,9 @@ static const float GOAL_RUMBLE_CONCEDED = 1.f;
 static const float GOAL_RUMBLE_SCORED = 0.5f;
 static const float GOAL_RUMBLE_DURATION = 0.4f;
 
+static const float CAMERA_MOVE_DURATION = 1.f;
+static const float CAMERA_ROTATE_DURATION = 1.f;
+
 std::optional<SweepHit> SweepCircleCircle(const MovingCircle& _a, const MovingCircle& _b) {
 
 
@@ -163,8 +166,21 @@ void GameScene::CreateWorld()
 }
 void GameScene::SetPause()
 {
+	m_isPaused = true;
+
+	CameraMovingData toTable;
+	toTable.cameraEndPos = XMFLOAT3{ -32.f, 14.2f, 16.f };
+	toTable.cameraEndRot = XMFLOAT3{ -32.f, 14.2f, 16.f };
+	m_cameraTransform.push_back(toTable);
+
 
 }
+void GameScene::cameraLookAt(const XMFLOAT3& lookOn)
+{
+	m_cameraLookOn = lookOn;
+	cpuEngine.GetCamera()->transform.LookAt(lookOn.x, lookOn.y, lookOn.z);
+}
+
 void GameScene::SetColor(float r, float g, float b, float r1, float g1, float b1, cpu_particle_emitter* emitter)
 {
 	emitter->colorMin = { r, g, b };
@@ -295,11 +311,12 @@ void GameScene::OnStart()
 	m_puck.setMinMax(m_min, m_max, m_tableCornerRadius, m_goalHalfWidth);
 
 	//Camera
-	cpuEngine.GetCamera()->transform.pos.y = 10.f;
-	m_cameraRoadT.push_back({ 0.0f, 12.2f, -16.0f });
-	m_cameraRoadR.push_back({ 0.0f, 0.0f,  0.0f});
-	
-	cpuEngine.GetCamera()->transform.LookAt(0.0f, 0.0f, 0.0f);
+
+
+	cpuEngine.GetCamera()->transform.pos.x = -24.0f;
+	cpuEngine.GetCamera()->transform.pos.y = 14.2f;
+	cpuEngine.GetCamera()->transform.pos.z = 7.f;
+	cameraLookAt({ -24.f, 8.f, 21.f });
 
 
 	//Color
@@ -509,30 +526,42 @@ void GameScene::OnUpdate()
 	float dt = cpuTime.delta;
 	cpu_camera* cam = cpuEngine.GetCamera();
 
-	if (m_cameraRoadT.empty() == false) {
-		m_tT = std::min(m_tT + dt / 100, 0.03f);
-		cam->transform.pos = interpolate(cam->transform.pos, m_cameraRoadT[0], m_tT);
-		if (m_tT >= 0.03f) {
-			m_cameraRoadT.pop_front();
-			m_tT = 0.f;
+
+	if (m_cameraTransform.empty() == false) {
+		CameraMovingData& data = m_cameraTransform.front();
+		if (data.cameraEndPos.has_value()) {
+			if (m_tT == 0.f)
+				data.cameraStartPos = cam->transform.pos;
+			m_tT = std::min(m_tT + dt / CAMERA_MOVE_DURATION, 1.f);
+			cam->transform.pos = interpolate(data.cameraStartPos, *data.cameraEndPos, m_tT);
+			if (data.cameraEndRot.has_value() == false)
+				cameraLookAt(m_cameraLookOn);
+			if (m_tT >= 1.f) {
+				m_tT = 0.f;
+				data.cameraEndPos = std::nullopt;
+			}
+		}
+
+		if (data.cameraEndRot.has_value()) {
+			if (m_tR == 0.f)
+				data.cameraStartRot = m_cameraLookOn;
+			m_tR = std::min(m_tR + dt / CAMERA_ROTATE_DURATION, 1.f);
+			XMFLOAT3 look = interpolate(data.cameraStartRot, *data.cameraEndRot, m_tR);
+			cameraLookAt(look);
+			if (m_tR >= 1.f) {
+				m_tR = 0.f;
+				data.cameraEndRot = std::nullopt;
+			}
+		}
+
+
+		if (data.cameraEndPos.has_value() == false && data.cameraEndRot.has_value() == false) {
+			m_cameraTransform.pop_front();
 		}
 
 	}
-	cam->transform.LookAt(0.f, 0.f, 0.f );
-
 	
-	if (m_cameraRoadR.empty() == false) {
-		m_tR = std::min(m_tR + dt / 100, 1.0f);
-		XMFLOAT3 look = interpolate(cam->transform.dir, m_cameraRoadR[0], m_tR);
-		cam->transform.LookTo(look.x, look.y, look.z);
-		if (m_tR == 1.0f) {
-			m_cameraRoadR.pop_front();
-			m_tR = 0.f;
-		}
-
-	}
-	
-
+	if (m_isPaused == true) return;
 
 
 	//time counter

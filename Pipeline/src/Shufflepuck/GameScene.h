@@ -4,9 +4,17 @@
 #include "Enemy.h"
 #include <map>
 #include <deque>
+#include <optional>
 
 using shuffle = cpu_entity;
 
+
+struct CameraMovingData {
+	XMFLOAT3 cameraStartPos;
+	std::optional<XMFLOAT3> cameraEndPos;
+	XMFLOAT3 cameraStartRot;
+	std::optional<XMFLOAT3> cameraEndRot;
+};
 
 struct MovingCircle {
 	XMFLOAT2 lastPos;
@@ -73,8 +81,8 @@ private:
 
 	cpu_particle_emitter* m_pParticle = cpuEngine.CreateParticleEmitter();
 
-	std::deque<XMFLOAT3> m_cameraRoadT;
-	std::deque<XMFLOAT3> m_cameraRoadR;
+	std::deque<CameraMovingData> m_cameraTransform;
+	XMFLOAT3 m_cameraLookOn = { 0.f, 0.f, 0.f };
 
 	float m_tT = 0.f;
 	float m_tR = 0.f;
@@ -117,6 +125,7 @@ private:
 	void CreateWorld();
 
 	void SetPause();
+	void cameraLookAt(const XMFLOAT3& lookOn);
 
 public:
 	void OnStart() override;
