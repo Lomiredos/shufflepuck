@@ -119,7 +119,7 @@ private:
 		}
 
 		m_enemyShuffle->transform.pos.x = -24.f;
-		m_enemyShuffle->transform.pos.y = 7.5f;
+		m_enemyShuffle->transform.pos.y = 10.5f;
 		m_enemyShuffle->transform.pos.z = 21.f + 5.f;
 		m_lastEnemyPos = { m_enemyShuffle->transform.pos.x, m_enemyShuffle->transform.pos.z };
 		if (m_actualEnemy)

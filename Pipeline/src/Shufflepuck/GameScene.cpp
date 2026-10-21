@@ -168,7 +168,7 @@ void GameScene::score(bool _playerConceded) {
 
 	WinOLoose();
 
-	m_puck.entity->transform.pos = { -24.f, 7.5f , _playerConceded ? 21.f - SERVE_DISTANCE : 21.f + SERVE_DISTANCE };
+	m_puck.entity->transform.pos = { -24.f, 10.5f , _playerConceded ? 21.f - SERVE_DISTANCE : 21.f + SERVE_DISTANCE };
 	m_puck.dir = { 0, 0 };
 	m_puck.speed = 0.f;
 
@@ -176,7 +176,7 @@ void GameScene::score(bool _playerConceded) {
 	m_pParticle->active = true;
 
 	setEnemy<Pablo>();
-	m_playershuffle->transform.pos = { -24.f, 7.5f, 21.f - PLAYER_START_Z };
+	m_playershuffle->transform.pos = { -24.f, 10.5f, 21.f - PLAYER_START_Z };
 	m_playerVelocity = { 0.f, 0.f };
 	m_boostTimer = 0.f;
 
@@ -290,6 +290,29 @@ void GameScene::OnStart()
 	m_animateBoys.push_back(animTest);
 
 	animTest.entity = cpuEngine.CreateEntity();
+	animTest.animName = "Sitting_Talking";
+	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
+	animTest.entity->transform.pos = { -3.f, 6.25f, 28.90f};
+	animTest.entity->transform.Scale(3.f);
+	animTest.entity->transform.SetYPR(1.5f, 0.f, 0.f);
+	m_animateBoys.push_back(animTest);
+
+	animTest.entity = cpuEngine.CreateEntity();
+	animTest.animName = "Sitting_Idle";
+	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
+	animTest.entity->transform.pos = { -47.f, 6.f, 10.f};
+	animTest.entity->transform.Scale(4.f);
+	animTest.entity->transform.SetYPR(-1.5f, 0.f, 0.f);
+	m_animateBoys.push_back(animTest);
+
+	animTest.entity = cpuEngine.CreateEntity();
+	animTest.animName = "Sitting_Talking";
+	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
+	animTest.entity->transform.pos = { -6.75f, 6.25f, 32.5f };
+	animTest.entity->transform.Scale(3.f);
+	m_animateBoys.push_back(animTest);
+
+	animTest.entity = cpuEngine.CreateEntity();
 	animTest.animName = "Sitting_Idle";
 	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
 	animTest.entity->transform.pos = { -3.f, 6.25f, 28.90f};
@@ -330,7 +353,7 @@ void GameScene::OnStart()
 	m_tableMaterial.pTexture = m_tableTexture;
 	m_ptable->pMaterial = &m_tableMaterial;
 
-	m_ptable->transform.pos = { -24.f, 7.f, 21.f };
+	m_ptable->transform.pos = { -24.f, 10.f, 21.f };
 
 	//scale de la table +-
 	m_min = { -24.f - TableSizeX, 21.f - TableSizeZ };
@@ -393,13 +416,13 @@ void GameScene::OnStart()
 	m_playershuffle = cpuEngine.CreateEntity();
 	m_playershuffle->pMesh = &m_meshes["WhiteCylinder"];
 	m_playershuffle->transform.pos.x = -24.f;
-	m_playershuffle->transform.pos.y = 7.5f;
+	m_playershuffle->transform.pos.y = 10.5f;
 	m_playershuffle->transform.pos.z = 21.f - PLAYER_START_Z;
 
 	m_puck.entity = cpuEngine.CreateEntity();
 	m_puck.entity->pMesh = &m_meshes["GreenCylinder"];
 	m_puck.entity->transform.pos.x = -24.f;
-	m_puck.entity->transform.pos.y = 7.5f;
+	m_puck.entity->transform.pos.y = 10.5f;
 	m_puck.entity->transform.pos.z = 21.f;
 	m_puck.setMinMax(m_min, m_max, m_tableCornerRadius, m_goalHalfWidth);
 
@@ -462,7 +485,7 @@ void GameScene::OnStart()
 	cpuEngine.GetParticleData()->Create(100000);
 	m_pParticle->rate = 1.0f;
 	m_pParticle->pos.x = -24.f;
-	m_pParticle->pos.y = 7.5f;
+	m_pParticle->pos.y = 10.5f;
 	m_pParticle->pos.z = 21.f;
 	m_pParticle->durationMax = 1.0f;
 	m_pParticle->spread = 1.0f;
