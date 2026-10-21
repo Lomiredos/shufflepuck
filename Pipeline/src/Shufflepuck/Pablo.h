@@ -5,8 +5,7 @@
 struct PabloTuning {
 	struct Idle {
 		float lemniscateSize = 2.2f;
-		float lemniscateCenterX = -24.f;
-		float lemniscateCenterZ = 4.5f + 21.f;
+		float lemniscateOffsetZ = 4.5f;
 		float speed = 2.5f;
 		float acceleration = 8.f;
 	} idle;
@@ -48,6 +47,9 @@ public:
 
 	cpu_fsm<Pablo>* GetFSM() const { return m_pFSM; }
 
+	// la fsm tourne meme en pause, on bloque juste le deplacement
+	void setPaused(bool _paused) override;
+
 	XMFLOAT2 getPos() const;
 	XMFLOAT2 getPuckPos() const;
 	XMFLOAT2 getPuckVelocity() const;
@@ -61,6 +63,7 @@ public:
 
 private:
 	cpu_fsm<Pablo>* m_pFSM = nullptr;
+	bool m_paused = false;
 
 	void applyVelocity(float dt);
 

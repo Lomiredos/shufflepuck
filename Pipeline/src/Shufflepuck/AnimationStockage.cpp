@@ -5,6 +5,14 @@
 namespace fs = std::filesystem;
 
 
+AnimationStockage::~AnimationStockage()
+{
+    for (auto& [name, frames] : m_meshChest) {
+        for (cpu_mesh* mesh : frames)
+            delete mesh;
+    }
+}
+
 void AnimationStockage::loadAllMesh()
 {
     const fs::path animDir{"../../assets/anims/"};
@@ -14,31 +22,22 @@ void AnimationStockage::loadAllMesh()
     }
 
     for (const auto& entry : fs::directory_iterator(animDir)) {
-        std::string animName = entry.path().filename().string();
 
         if (entry.is_directory() == false) continue;
 
-
-        fs::path animPath = animDir.string() + animName;
-        fs::directory_iterator begin(animPath);
-        fs::directory_iterator end;
-
-        int total_elements = std::distance(begin, end);
-
-
-        std::vector<cpu_mesh*>& vec = m_meshChest[animName];
-        vec.reserve(total_elements);
-
-        for (size_t i = 0; i < total_elements; i++) {
-
-           vec.push_back( new cpu_mesh());
+        // trie sinon les frames sont pas forcement dans l'ordre
+        std::vector<fs::path> framePaths;
+        for (const auto& frame : fs::directory_iterator(entry.path())) {
+            if (frame.is_regular_file() && frame.path().extension() == ".obj")
+                framePaths.push_back(frame.path());
         }
+        std::sort(framePaths.begin(), framePaths.end());
 
-        int count = 0;
-        for (const auto& entry : fs::directory_iterator(animPath))
-        {
-            m_meshChest[animName][count]->LoadObj(entry.path().string().c_str());
-            count++;
+        std::vector<cpu_mesh*>& frames = m_meshChest[entry.path().filename().string()];
+        frames.reserve(framePaths.size());
+        for (const fs::path& path : framePaths) {
+            frames.push_back(new cpu_mesh());
+            frames.back()->LoadObj(path.string().c_str());
         }
     }
 
@@ -46,8 +45,11 @@ void AnimationStockage::loadAllMesh()
 
 const std::vector<cpu_mesh*>& AnimationStockage::getAnim(const std::string& _animationName)
 {
-    if (m_meshChest.find(_animationName) != m_meshChest.end()) {
-        return m_meshChest[_animationName];
+    static const std::vector<cpu_mesh*> empty;
+
+    auto it = m_meshChest.find(_animationName);
+    if (it != m_meshChest.end()) {
+        return it->second;
     }
-    return std::vector<cpu_mesh*>();
+    return empty;
 }
