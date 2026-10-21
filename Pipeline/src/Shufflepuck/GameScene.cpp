@@ -2,8 +2,8 @@
 #include "GameScene.h"
 #include "MeshUtils.h"
 
-static const XMFLOAT3 TABLE_VIEW_POS = { -24.f, 14.2f, 7.f };
-static const XMFLOAT3 TABLE_VIEW_LOOK = { -24.f, 14.2f, 21.f };
+static const XMFLOAT3 TABLE_VIEW_POS = { -24.f, 16.2f, 7.f };
+static const XMFLOAT3 TABLE_VIEW_LOOK = { -24.f, 10.0f, 21.f };
 
 static const XMFLOAT3 BAR_VIEW_POS = { -30.f, 14.2f, 16.f };
 static const XMFLOAT3 BAR_VIEW_LOOK = { -40.f, 12.2f, 16.f };
@@ -73,8 +73,8 @@ void GameScene::OnStart()
 
 	m_camera.place(TABLE_VIEW_POS, TABLE_VIEW_LOOK);
 
-	cpuEngine.m_skyColor = { 0, 191, 255 };
-	cpuEngine.m_groundColor = { 0, 191, 255 };
+	cpuEngine.m_skyColor = { 0, 0, 25 };
+	cpuEngine.m_groundColor = { 0, 0, 25 };
 
 	ShowCursor(FALSE);
 	m_player.reset();
