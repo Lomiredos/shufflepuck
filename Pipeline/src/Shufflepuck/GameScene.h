@@ -142,6 +142,7 @@ private:
 	void WinOLoose();
 	void score(bool _playerConceded);
 
+	void SetAnimationBoys(std::string animName, XMFLOAT3 position, float scale, XMFLOAT3 YPR);
 	void CreateWorld();
 
 	void SetPause();

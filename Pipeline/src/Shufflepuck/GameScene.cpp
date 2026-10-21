@@ -126,19 +126,19 @@ void GameScene::WinOLoose() {
 		}
 	}
 
-	
+	//modifier les rcord si le joueur gagne ou perd
 	if (m_scores.first == 2) {
 
 		std::ifstream ReadW("../../src/Win.txt");
 		std::string w;
 		getline(ReadW, w);
 
-		if ( std::stoi(w) > m_second)
+		if (std::stoi(w) > m_second)
 		{
 			std::ofstream WhriteW("../../src/Win.txt");
 			WhriteW << m_second;
 			WhriteW.close();
-		}	
+		}
 
 		ReadW.close();
 		SetPause();
@@ -159,7 +159,7 @@ void GameScene::WinOLoose() {
 		ReadL.close();
 		SetPause();
 	}
-	
+
 }
 void GameScene::score(bool _playerConceded) {
 
@@ -185,10 +185,24 @@ void GameScene::score(bool _playerConceded) {
 
 }
 
+void GameScene::SetAnimationBoys(std::string animName, XMFLOAT3 position, float scale, XMFLOAT3 YPR) {
+	
+	AnimationStockage& animLoad = AnimationStockage::getInstance();
+
+	animBoy animTest;
+	animTest.entity = cpuEngine.CreateEntity();
+	animTest.animName = animName;
+	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
+	animTest.entity->transform.pos = position;
+	animTest.entity->transform.Scale(scale);
+	animTest.entity->transform.SetYPR(-YPR.x, -YPR.y, -YPR.z);
+	m_animateBoys.push_back(animTest);
+}
+
 void GameScene::CreateWorld()
 {
 
-	std::vector<std::pair<std::string, std::string>> trucbidule = { {"BARREL.obj", "Barrel.png"}, {"FLOOR.obj", "Floor.png"}, {"STAIR.obj", "Stair.png"}, {"STOOL.obj", "Stool.png"} ,{"TABLE.obj", "Table.png"}, {"WALL.obj", "Wall.png"}, {"BAR.obj", "Table.png"}};
+	std::vector<std::pair<std::string, std::string>> trucbidule = { {"BARREL.obj", "Barrel.png"}, {"FLOOR.obj", "Floor.png"}, {"STAIR.obj", "Stair.png"}, {"STOOL.obj", "Stool.png"} ,{"TABLE.obj", "Table.png"}, {"WALL.obj", "Wall.png"}, {"BAR.obj", "Table.png"} };
 
 	for (size_t i = 0; i < trucbidule.size(); i++) {
 
@@ -221,7 +235,7 @@ void GameScene::SetPause()
 	CameraMovingData toTable;
 	toTable.cameraEndPos = XMFLOAT3{ -30.f, 14.2f, 16.f };
 	toTable.cameraEndRot = XMFLOAT3{ -40.f, 12.2f, 16.f };
-	toTable.callBack = [&](){ShowCursor(1); m_animateBoys[m_barmanIndex].animName = "Idle_Talking";};
+	toTable.callBack = [&]() {ShowCursor(1); m_animateBoys[m_barmanIndex].animName = "Idle_Talking"; };
 	m_cameraTransform.push_back(toTable);
 }
 
@@ -239,9 +253,9 @@ void GameScene::SetColor(float r, float g, float b, float r1, float g1, float b1
 
 void GameScene::OnStart()
 {
-	
+
 	AnimationStockage& animLoad = AnimationStockage::getInstance();
-	
+
 	std::ifstream ReadW("../../src/Win.txt");
 	std::string w;
 	getline(ReadW, w);
@@ -274,45 +288,14 @@ void GameScene::OnStart()
 	m_tableTexture = new cpu_texture();
 	m_tableTexture->Load("../../assets/table.png");
 
+
+	SetAnimationBoys("Sitting_Idle", { -10.f, 6.25f, 28.95f }, 3.f, { 1.5f, 0.f, 0.f });
+	SetAnimationBoys("Sitting_Talking", { -6.75f, 6.25f, 32.5f }, 3.f, { 0.f, 0.f, 0.f });
+	SetAnimationBoys("Sitting_Talking", { -3.f, 6.25f, 28.90f }, 3.f, { -1.5f, 0.f, 0.f });	
+	SetAnimationBoys("Dance", { -47.f, 6.f, 10.f }, 4.f, { 1.5f, 0.f, 0.f });
+	SetAnimationBoys("Idle", { -24.25f, 7.f, 29.5f }, 4.f, { 0.f, 0.f, 0.f });
 	
-	animBoy animTest;
-	animTest.entity = cpuEngine.CreateEntity();
-	animTest.animName = "Sitting_Idle";
-	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	animTest.entity->transform.pos = { -10.f, 6.25f, 28.95f};
-	animTest.entity->transform.Scale(3.f);
-	animTest.entity->transform.SetYPR(-1.5f, 0.f, 0.f);
-	m_animateBoys.push_back(animTest);
-
-	animTest.entity = cpuEngine.CreateEntity();
-	animTest.animName = "Sitting_Talking";
-	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	animTest.entity->transform.pos = { -6.75f, 6.25f, 32.5f };
-	animTest.entity->transform.Scale(3.f);
-	m_animateBoys.push_back(animTest);
-
-	animTest.entity = cpuEngine.CreateEntity();
-	animTest.animName = "Sitting_Idle";
-	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	animTest.entity->transform.pos = { -3.f, 6.25f, 28.90f};
-	animTest.entity->transform.Scale(3.f);
-	animTest.entity->transform.SetYPR(1.5f, 0.f, 0.f);
-	m_animateBoys.push_back(animTest);
-
-	animTest.animName = "Dance";
-	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	animTest.entity->transform.pos = { -47.f, 6.f, 10.f };
-	animTest.entity->transform.Scale(2.f);
-	animTest.entity->transform.SetYPR(-1.5f, 0.f, 0.f);
-	m_animateBoys.push_back(animTest);
 	m_barmanIndex = 3;
-	
-	animTest.entity = cpuEngine.CreateEntity();
-	animTest.animName = "Idle";
-	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	animTest.entity->transform.pos = { -24.25f, 7.f, 29.5f };
-	animTest.entity->transform.Scale(4.f);
-	m_animateBoys.push_back(animTest);
 
 	std::vector<XMFLOAT3> poss = { {-47, 16, 16}, {-47, 14, 16}, {-47, 12, 16} };
 
@@ -347,7 +330,7 @@ void GameScene::OnStart()
 	float goalMarkRadiusY = m_goalMarkDepth / (m_max.y - m_min.y) * m_tableTexture->height;
 	fillEllipse(m_tableTexture, m_tableTexture->width * 0.5f, 0.f, goalMarkRadiusX, goalMarkRadiusY, 255, 0, 0);
 	fillEllipse(m_tableTexture, m_tableTexture->width * 0.5f, (float)m_tableTexture->height, goalMarkRadiusX, goalMarkRadiusY, 255, 0, 0);
-	
+
 	//ScorePanel
 	m_scorePanel = cpuEngine.CreateEntity();
 	m_scorePanel->pMesh = &m_meshes["WhiteCube"];
@@ -618,17 +601,17 @@ void GameScene::updateScore(cpu_texture* texture, int leftScore, int rightScore)
 void GameScene::updateRecord(cpu_texture* texture, const std::string& leftRecord, const std::string& rightRecord)
 {
 	int left = std::stoi(leftRecord);
-	
+
 	int minutes = left / 60;
 	std::string data = minutes < 10 ? "0" + std::to_string(minutes) : std::to_string(minutes);
 	data += ":";
 	int sec = left % 60;
 	data += sec < 10 ? "0" + std::to_string(sec) : std::to_string(sec);
-	
+
 	XMFLOAT3 red = { 1.f, 0.f, 0.f };
 	fillRect(texture, 0, 152, texture->width, texture->height - 152);
 	drawTextInRect(texture, &m_scoreFont, data.c_str(), SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
-	
+
 	int right = std::stoi(rightRecord);
 	minutes = right / 60;
 	data = minutes < 10 ? "0" + std::to_string(minutes) : std::to_string(minutes);
@@ -681,10 +664,10 @@ void GameScene::OnUpdate()
 
 
 		if (data.cameraEndPos.has_value() == false && data.cameraEndRot.has_value() == false) {
-			
+
 			if (data.callBack.has_value()) data.callBack.value()();
 			m_cameraTransform.pop_front();
-			
+
 		}
 
 	}
@@ -700,7 +683,7 @@ void GameScene::OnUpdate()
 		}
 	}
 
-	
+
 	if (m_isPaused == true) return;
 
 
@@ -794,7 +777,7 @@ void GameScene::OnUpdate()
 		SetPause();
 	}
 
-	
+
 
 
 	XMFLOAT2 enemyVelocity = { 0.f, 0.f };
@@ -854,7 +837,6 @@ void GameScene::OnUpdate()
 	cpuInput.xi.ForceFeedback(rumble, rumble, GOAL_RUMBLE_DURATION);
 
 	score(info == GoalInfo::Player);
-
 }
 
 void GameScene::OnExit()
@@ -903,7 +885,7 @@ void GameScene::OnRender(int pass)
 
 
 		//Tu m'aimerais si j'étais un papillon ?
-		//OUIOOUPIIOOIOIOUOUOIUOUOIUOI
+		//OUIOOUPIIOOIOIOUOUOIUOUOI
 
 
 
