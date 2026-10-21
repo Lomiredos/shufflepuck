@@ -129,6 +129,7 @@ private:
 	void updateTime(cpu_texture* texture, const std::string& time);
 	void updateRecord(cpu_texture* texture, const std::string& leftScore, const std::string& rightScore);
 	void SetColor(float r, float g, float b, float r1, float g1, float b1, cpu_particle_emitter* emitter);
+	void WinOLoose();
 	void score(bool _playerConceded);
 
 	void CreateWorld();

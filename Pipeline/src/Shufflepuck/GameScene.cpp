@@ -112,12 +112,61 @@ std::optional<SweepHit> SweepCircleCircle(const MovingCircle& _a, const MovingCi
 
 }
 
+void GameScene::WinOLoose() {
+
+	float dt = cpuTime.delta;
+
+
+	//time counter
+	m_count += dt;
+	if (m_count >= 1.f) {
+		while (m_count >= 1.f) {
+			m_count -= 1.f;
+			m_second++;
+		}
+	}
+
+	
+	if (m_scores.first == 10) {
+
+		std::ifstream ReadW("../../src/Win.txt");
+		std::string w;
+		getline(ReadW, w);
+
+		if ( std::stoi(w) > m_second)
+		{
+			std::ofstream WhriteW("../../src/Win.txt");
+			WhriteW << m_second;
+			WhriteW.close();
+		}	
+
+		ReadW.close();
+	}
+	else if (m_scores.second == 10) {
+
+		std::ifstream ReadL("../../src/Lose.txt");
+		std::string l;
+		getline(ReadL, l);
+
+		if (std::stoi(l) > m_second)
+		{
+			std::ofstream WhriteL("../../src/Win.txt");
+			WhriteL << m_second;
+			WhriteL.close();
+		}
+
+		ReadL.close();
+	}
+	
+}
 void GameScene::score(bool _playerConceded) {
 
 	if (_playerConceded)
 		SetColor(0, 0, 0, 255, 0, 0, m_pParticle);
 	else
 		SetColor(0, 0, 255, 0, 255, 0, m_pParticle);
+
+	WinOLoose();
 
 	m_puck.entity->transform.pos = { -24.f, 7.5f , _playerConceded ? 21.f - SERVE_DISTANCE : 21.f + SERVE_DISTANCE };
 	m_puck.dir = { 0, 0 };
@@ -131,13 +180,13 @@ void GameScene::score(bool _playerConceded) {
 	m_playerVelocity = { 0.f, 0.f };
 	m_boostTimer = 0.f;
 
-}
 
+}
 
 void GameScene::CreateWorld()
 {
 
-	std::vector<std::pair<std::string, std::string>> trucbidule = { {"BARREL.obj", "Barrel.png"}, {"FLOOR.obj", "Floor1.png"}, {"STAIR.obj", "Stair.png"}, {"STOOL.obj", "Stair1.png"} ,{"TABLE.obj", "Table.png"}, {"WALL.obj", "Wall.png"}, {"WINDOW.obj", "Window.png"} };
+	std::vector<std::pair<std::string, std::string>> trucbidule = { {"BARREL.obj", "Barrel.png"}, {"FLOOR.obj", "Floor.png"}, {"STAIR.obj", "Stair.png"}, {"STOOL.obj", "Stool.png"} ,{"TABLE.obj", "Table.png"}, {"WALL.obj", "Wall.png"}, {"BAR.obj", "Table.png"}};
 
 	for (size_t i = 0; i < trucbidule.size(); i++) {
 
@@ -202,18 +251,8 @@ void GameScene::OnStart()
 	getline(ReadL, l);
 	ReadL.close();
 
-	//std::ofstream WriteW("../../src/Win.txt");
-
-	//WriteW.close();
-
-	//std::ofstream WriteL("../../src/Lose.txt");
-	//WriteL << "";
-	//WriteL.close();
-
-
 	//Font
 	m_font.Create(cpuDevice.GetHeight() <= 512 ? 14 : 28);
-
 
 	m_meshes["RedCube"].CreateCube(0.5f, CPU_RED);
 	m_meshes["BlueCube"].CreateCube(0.5f, CPU_BLUE);
@@ -453,6 +492,7 @@ GoalInfo GameScene::resolvePuckCollision(MovingCircle& puck, const MovingCircle&
 		remainingTime = (1.0f - hit->t) * dt;
 		swept = true;
 	}
+
 	else
 	{
 		XMVECTOR otherPos = XMLoadFloat2(&other.newPos);
@@ -527,10 +567,26 @@ void GameScene::updateScore(cpu_texture* texture, int leftScore, int rightScore)
 
 void GameScene::updateRecord(cpu_texture* texture, const std::string& leftRecord, const std::string& rightRecord)
 {
+	int left = std::stoi(leftRecord);
+	
+	int minutes = left / 60;
+	std::string data = minutes < 10 ? "0" + std::to_string(minutes) : std::to_string(minutes);
+	data += ":";
+	int sec = left % 60;
+	data += sec < 10 ? "0" + std::to_string(sec) : std::to_string(sec);
+	
 	XMFLOAT3 red = { 1.f, 0.f, 0.f };
 	fillRect(texture, 0, 152, texture->width, texture->height - 152);
-	drawTextInRect(texture, &m_scoreFont, leftRecord.c_str(), SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
-	drawTextInRect(texture, &m_scoreFont, rightRecord.c_str(), SCORE_HALF_W + SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
+	drawTextInRect(texture, &m_scoreFont, data.c_str(), SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
+	
+	int right = std::stoi(rightRecord);
+	minutes = right / 60;
+	data = minutes < 10 ? "0" + std::to_string(minutes) : std::to_string(minutes);
+	data += ":";
+	sec = left % 60;
+	data += sec < 10 ? "0" + std::to_string(sec) : std::to_string(sec);
+
+	drawTextInRect(texture, &m_scoreFont, data.c_str(), SCORE_HALF_W + SCORE_MARGIN, 100, SCORE_HALF_W - 2 * SCORE_MARGIN, 96, CPU_TEXT_CENTER, &red);
 }
 void GameScene::OnUpdate()
 {
@@ -619,7 +675,35 @@ void GameScene::OnUpdate()
 		int sec = m_second % 60;
 		data += sec < 10 ? "0" + std::to_string(sec) : std::to_string(sec);
 		updateTime(m_scoreTexture, data);
+
 	}
+
+	//get mouse movement
+	XMFLOAT2 mousePos;
+	cpuEngine.GetCursor(mousePos);
+
+	XMFLOAT2 deltaMousePos;
+	DirectX::XMStoreFloat2(&deltaMousePos, XMLoadFloat2(&m_lastMousePos) - XMLoadFloat2(&mousePos));
+	resetMouse();
+
+	float mouseSensitivity = (m_max.x - m_min.x) / cpuDevice.GetWidth();
+	deltaMousePos.x *= mouseSensitivity;
+	deltaMousePos.y *= mouseSensitivity;
+
+	//get pad movement
+	XMFLOAT2 padMovement = gamepadMovement(dt);
+
+	//update shuffles pos
+	XMFLOAT2 lastShufflePos = { m_playershuffle->transform.pos.x, m_playershuffle->transform.pos.z };
+	XMFLOAT2 shufflePos = { m_playershuffle->transform.pos.x - deltaMousePos.x + padMovement.x, m_playershuffle->transform.pos.z + deltaMousePos.y + padMovement.y };
+	constrainShuffle(shufflePos, true);
+	m_playershuffle->transform.pos.x = shufflePos.x;
+	m_playershuffle->transform.pos.z = shufflePos.y;
+
+	XMFLOAT2 actualEnemyPos = { m_actualEnemy->pshuffle->transform.pos.x, m_actualEnemy->pshuffle->transform.pos.z };
+	constrainShuffle(actualEnemyPos, false);
+	m_actualEnemy->pshuffle->transform.pos.x = actualEnemyPos.x;
+	m_actualEnemy->pshuffle->transform.pos.z = actualEnemyPos.y;
 
 
 	//debug, ##TODO: Remove
@@ -739,9 +823,11 @@ void GameScene::OnExit()
 	cpuDevice.SetDefaultLight();
 	delete(m_emptyTexture);
 	delete(m_scoreTexture);
+	delete(m_recordTexture);
 	delete(m_tableTexture);
 	m_emptyTexture = nullptr;
 	m_scoreTexture = nullptr;
+	m_recordTexture = nullptr;
 	m_tableTexture = nullptr;
 	if (m_actualEnemy) {
 		delete(m_actualEnemy);
