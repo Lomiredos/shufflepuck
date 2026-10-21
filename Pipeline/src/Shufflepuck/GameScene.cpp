@@ -309,7 +309,7 @@ void GameScene::OnStart()
 	animTest.entity = cpuEngine.CreateEntity();
 	animTest.animName = "Idle";
 	animTest.maxFrame = animLoad.getAnim(animTest.animName).size();
-	animTest.entity->transform.pos = { -24.f, 7.f, 29.f };
+	animTest.entity->transform.pos = { -24.25f, 7.f, 29.5f };
 	animTest.entity->transform.Scale(4.f);
 	m_animateBoys.push_back(animTest);
 
@@ -336,22 +336,22 @@ void GameScene::OnStart()
 	m_scorePanel->transform.sca.y = 4.5f;
 	m_scorePanel->transform.sca.z = 5.5f;
 
-	m_scorePanel->transform.pos.x = -24.f;
-	m_scorePanel->transform.pos.y = 11.f;
-	m_scorePanel->transform.pos.z = 35.f;
-	m_scorePanel->transform.SetYPR(-1.5708f, 0.f, 0.f);
+	m_scorePanel->transform.pos.x = -31.f;
+	m_scorePanel->transform.pos.y = 12.f;
+	m_scorePanel->transform.pos.z = 32.f;
+	m_scorePanel->transform.SetYPR(1.f, 0.f, 0.f);
 
 	cpu_entity* outScorePanel = cpuEngine.CreateEntity();
 	outScorePanel->pMesh = &m_meshes["WhiteCube"];
 
-	outScorePanel->transform.sca.x = 2.f;
+	outScorePanel->transform.sca.x = m_scorePanel->transform.sca.x + 0.1f;
 	outScorePanel->transform.sca.y = m_scorePanel->transform.sca.y + 0.1f;
-	outScorePanel->transform.sca.z = m_scorePanel->transform.sca.z + 0.1f;
+	outScorePanel->transform.sca.z = m_scorePanel->transform.sca.z;
 
-	outScorePanel->transform.pos.x = m_scorePanel->transform.pos.x;
+	outScorePanel->transform.pos.x = m_scorePanel->transform.pos.x - 0.1f;
 	outScorePanel->transform.pos.y = m_scorePanel->transform.pos.y;
 	outScorePanel->transform.pos.z = m_scorePanel->transform.pos.z + 0.1f;
-	outScorePanel->transform.SetYPR(-1.5708f, 0.f, 0.f);
+	outScorePanel->transform.SetYPR(1.f, 0.f, 0.f);
 
 	//RecordPanel
 	m_recordPanel = cpuEngine.CreateEntity();
@@ -394,9 +394,9 @@ void GameScene::OnStart()
 
 
 	cpuEngine.GetCamera()->transform.pos.x = -24.0f;
-	cpuEngine.GetCamera()->transform.pos.y = 14.2f;
+	cpuEngine.GetCamera()->transform.pos.y = 16.2f;
 	cpuEngine.GetCamera()->transform.pos.z = 7.f;
-	cameraLookAt({ -24.f, 14.2f, 7.f });
+	cameraLookAt({ -24.f, 10.0f, 21.f });
 
 
 	//Color
