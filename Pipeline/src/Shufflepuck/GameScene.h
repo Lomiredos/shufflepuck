@@ -53,6 +53,7 @@ private:
 
 	std::map<std::string, cpu_mesh> m_meshes;
 
+	std::vector<cpu_entity*> m_buttons;
 
 	int m_barmanIndex;
 	Puck m_puck;

@@ -323,6 +323,7 @@ void GameScene::OnStart()
 		e->transform.pos = poss[i];
 		e->transform.sca.z = 5;
 		e->transform.sca.x = 0.01;
+		m_buttons.push_back(e);
 		i++;
 	}
 
@@ -685,6 +686,30 @@ void GameScene::OnUpdate()
 		}
 	}
 
+
+	cpu_ray ray;
+	cpuEngine.GetCursorRay(ray);
+	cpu_hit hit;
+	cpu_entity* pEntity = cpuEngine.HitEntity(hit, ray);
+	int i = 0;
+	bool match = false;
+	for (cpu_entity* e : m_buttons) {
+		if (e == pEntity) {
+			match = true;
+			break;
+		}
+		i++;
+	}
+	for (int j = 0; j < m_choices.size(); j++) {
+		
+		XMFLOAT3 color;
+		if (i == j && match)
+			color = { 1.f, 0.f, 0.f };
+		else
+			color = {1.0f, 1.0f, 1.0f};
+		createTextureWithText(m_choicesTexture[j], &m_font, m_choices[j].c_str(), 0, &color);
+
+	}
 	
 	if (m_isPaused == true) return;
 
@@ -832,6 +857,7 @@ void GameScene::OnUpdate()
 	else if (info == GoalInfo::Enemy) {
 		m_scores.first++;
 	}
+
 	updateScore(m_scoreTexture, m_scores.first, m_scores.second);
 
 	m_particuleTimer = 1.f;
