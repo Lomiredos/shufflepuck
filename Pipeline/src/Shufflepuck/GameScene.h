@@ -75,9 +75,9 @@ private:
 
 	std::vector<cpu_texture*> m_textureHouse;
 	std::vector<cpu_material*> m_materialHouse;
-	float timer = 0.0f;
-	bool Goal = false;
+	float m_particuleTimer = 0.0f;
 
+	bool m_isPaused;
 
 	template<typename T>
 	void setEnemy() {
@@ -107,6 +107,8 @@ private:
 	void score(bool _playerConceded);
 
 	void CreateWorld();
+
+	void SetPause();
 
 public:
 	void OnStart() override;

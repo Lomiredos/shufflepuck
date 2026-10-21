@@ -191,6 +191,10 @@ void GameScene::CreateWorld()
 
 
 }
+void GameScene::SetPause()
+{
+
+}
 void GameScene::SetColor(float r, float g, float b, float r1, float g1, float b1, cpu_particle_emitter* emitter)
 {
 	emitter->colorMin = { r, g, b };
@@ -531,6 +535,8 @@ void GameScene::OnUpdate()
 {
 	float dt = cpuTime.delta;
 
+
+	//time counter
 	m_count += dt;
 	if (m_count >= 1.f) {
 		while (m_count >= 1.f) {
@@ -550,7 +556,7 @@ void GameScene::OnUpdate()
 
 
 
-
+	//get mouse movement
 	XMFLOAT2 mousePos;
 	cpuEngine.GetCursor(mousePos);
 
@@ -562,10 +568,11 @@ void GameScene::OnUpdate()
 	deltaMousePos.x *= mouseSensitivity;
 	deltaMousePos.y *= mouseSensitivity;
 
-	XMFLOAT2 lastShufflePos = { m_playershuffle->transform.pos.x, m_playershuffle->transform.pos.z };
-
+	//get pad movement
 	XMFLOAT2 padMovement = gamepadMovement(dt);
 
+	//update shuffles pos
+	XMFLOAT2 lastShufflePos = { m_playershuffle->transform.pos.x, m_playershuffle->transform.pos.z };
 	XMFLOAT2 shufflePos = { m_playershuffle->transform.pos.x - deltaMousePos.x + padMovement.x, m_playershuffle->transform.pos.z + deltaMousePos.y + padMovement.y };
 	constrainShuffle(shufflePos, true);
 	m_playershuffle->transform.pos.x = shufflePos.x;
@@ -576,6 +583,8 @@ void GameScene::OnUpdate()
 	m_actualEnemy->pshuffle->transform.pos.x = actualEnemyPos.x;
 	m_actualEnemy->pshuffle->transform.pos.z = actualEnemyPos.y;
 
+
+	//debug, ##TODO: Remove
 	if (cpuInput.IsUp()) {
 		cpuEngine.GetCamera()->transform.pos.z += 0.1f;
 	}
@@ -601,15 +610,21 @@ void GameScene::OnUpdate()
 	}
 
 	if (cpuInput.vi.IsKey('U')) {
-		cpuEngine.GetCamera()->transform.AddYPR(0.1);
+		cpuEngine.GetCamera()->transform.AddYPR(0.1f);
 	}
 	if (cpuInput.vi.IsKey('Y')) {
-		cpuEngine.GetCamera()->transform.AddYPR(-0.1);
+		cpuEngine.GetCamera()->transform.AddYPR(-0.1f);
+	}
+
+
+
+	if (cpuInput.vi.IsKey(VK_ESCAPE)) {
+		SetPause();
 	}
 
 
 	XMFLOAT2 enemyVelocity = { 0.f, 0.f };
-	if (dt > epsilon)
+	if (dt > epsilon) // no devide by ~~ 0
 	{
 		XMFLOAT2 instantVelocity = { (shufflePos.x - lastShufflePos.x) / dt, (shufflePos.y - lastShufflePos.y) / dt };
 		float smoothing = 1.f - expf(-PLAYER_VELOCITY_SMOOTHING * dt);
@@ -622,12 +637,15 @@ void GameScene::OnUpdate()
 
 	XMFLOAT2 puckLastPos = { m_puck.getPosX(), m_puck.getPosZ() };
 
+	//puck movement
 	GoalInfo info = m_puck.update();
 
-	if (timer > 0)
+
+	//particule
+	if (m_particuleTimer > 0)
 	{
-		timer -= dt;
-		if (timer <= 0.f)
+		m_particuleTimer -= dt;
+		if (m_particuleTimer <= 0.f)
 			m_pParticle->active = false;
 	}
 
@@ -635,6 +653,7 @@ void GameScene::OnUpdate()
 
 	XMFLOAT2 puckNewPos = { m_puck.getPosX(), m_puck.getPosZ() };
 
+	//collider detection data
 	MovingCircle puck{ puckLastPos, puckNewPos, m_puck.m_size };
 	MovingCircle player{ lastShufflePos, shufflePos, m_shuffleRadius };
 	MovingCircle enemy{ m_lastEnemyPos, actualEnemyPos, m_shuffleRadius };
@@ -656,7 +675,7 @@ void GameScene::OnUpdate()
 	}
 	updateScore(m_scoreTexture, m_scores.first, m_scores.second);
 
-	timer = 1.f;
+	m_particuleTimer = 1.f;
 	float rumble = info == GoalInfo::Player ? GOAL_RUMBLE_CONCEDED : GOAL_RUMBLE_SCORED;
 	cpuInput.xi.ForceFeedback(rumble, rumble, GOAL_RUMBLE_DURATION);
 
