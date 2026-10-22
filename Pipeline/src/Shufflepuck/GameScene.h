@@ -27,6 +27,7 @@ private:
 	cpu_texture m_tableTexture;
 	cpu_material m_tableMaterial;
 	cpu_font m_font;
+	cpu_font m_creditsFont;
 	cpu_light m_light;
 
 	BarEnvironment m_environment;
@@ -54,6 +55,7 @@ private:
 	void goToTable();
 	void goToCredits();
 	void backFromCredits();
+	void drawCredits();
 	void leaveBar();
 	void newGame();
 

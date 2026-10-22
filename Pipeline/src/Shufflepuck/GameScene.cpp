@@ -52,6 +52,7 @@ void GameScene::OnStart()
 	AnimationStockage::getInstance();
 
 	m_font.Create(cpuDevice.GetHeight() <= 512 ? 14 : 28);
+	m_creditsFont.Create(cpuDevice.GetHeight() <= 512 ? 24 : 40);
 	createMeshes();
 
 	m_environment.create();
@@ -164,6 +165,29 @@ void GameScene::backFromCredits()
 	m_camera.queueTo(BAR_VIEW_POS, BAR_VIEW_LOOK, CAMERA_SPEED, [this]() {
 		m_state = SceneState::BarMenu;
 	});
+}
+
+void GameScene::drawCredits()
+{
+	const char* lines[] = {
+		"Dev : Barrault Timeo et Baudoin Eliott",
+		"Made on cpuEngine",
+	};
+
+	int centerX = cpuDevice.GetWidth() / 2;
+	int y = cpuDevice.GetHeight() / 3;
+	XMFLOAT3 shadow = { 0.f, 0.f, 0.f };
+	XMFLOAT3 white = { 1.f, 1.f, 1.f };
+
+	for (const char* line : lines) {
+		cpuDevice.DrawText(&m_creditsFont, line, centerX + 2, y + 2, CPU_TEXT_CENTER, &shadow);
+		cpuDevice.DrawText(&m_creditsFont, line, centerX, y, CPU_TEXT_CENTER, &white);
+		y += m_creditsFont.cellH + 10;
+	}
+
+	y += 20;
+	cpuDevice.DrawText(&m_font, "(clic ou echap pour revenir)", centerX + 1, y + 1, CPU_TEXT_CENTER, &shadow);
+	cpuDevice.DrawText(&m_font, "(clic ou echap pour revenir)", centerX, y, CPU_TEXT_CENTER, &white);
 }
 
 void GameScene::leaveBar()
@@ -280,4 +304,7 @@ void GameScene::OnRender(int pass)
 	std::string info = CPU_STR(cpuTime.fps) + " fps";
 	XMFLOAT3 tint = { 1.0f, 1.0f, 0.8f };
 	cpuDevice.DrawText(&m_font, info.c_str(), (int)(cpuDevice.GetWidth() * 0.05f), 10, CPU_TEXT_CENTER, &tint);
+
+	if (m_state == SceneState::Credits)
+		drawCredits();
 }
