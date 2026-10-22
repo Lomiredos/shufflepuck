@@ -12,12 +12,13 @@ struct DecorPiece {
 
 static const DecorPiece DECOR[] = {
 	{ "BARREL", "Barrel.png" },
-	{ "FLOOR",  "Floor.png" },
-	{ "STAIR",  "Stair.png" },
-	{ "STOOL",  "Stool.png" },
-	{ "TABLE",  "Table.png" },
-	{ "WALL",   "Wall.png" },
-	{ "BAR",    "Table.png" },
+	{ "FLOOR",  "Floor.png"  },
+	{ "STAIR",  "Stair.png"  },
+	{ "STOOL",  "Stool.png"  },
+	{ "TABLE",  "Table.png"  },
+	{ "WALL",   "Wall.png"   },
+	{ "BAR",    "Table.png"  },
+	{ "HOUSE",  "Floor.png"  }
 };
 
 BarEnvironment::BarEnvironment() = default;

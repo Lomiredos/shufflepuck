@@ -74,8 +74,8 @@ void GameScene::OnStart()
 
 	m_camera.place(TABLE_VIEW_POS, TABLE_VIEW_LOOK);
 
-	cpuEngine.m_skyColor = { 0, 0, 25 };
-	cpuEngine.m_groundColor = { 0, 0, 25 };
+	cpuEngine.m_skyColor = { 0, 0, 10 };
+	cpuEngine.m_groundColor = { 0, 1, 0 };
 
 	ShowCursor(FALSE);
 	m_player.reset();
