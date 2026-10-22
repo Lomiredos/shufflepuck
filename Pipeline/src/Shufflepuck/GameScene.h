@@ -60,7 +60,6 @@ private:
 	void newGame();
 
 	bool isClickOrEscape() const;
-	void drawCredits();
 
 public:
 	void OnStart() override;
