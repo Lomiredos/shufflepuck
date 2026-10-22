@@ -18,7 +18,6 @@ static const DecorPiece DECOR[] = {
 	{ "TABLE",  "Table.png"  },
 	{ "WALL",   "Wall.png"   },
 	{ "BAR",    "Table.png"  },
-	{ "HOUSE",  "Floor.png"  }
 };
 
 BarEnvironment::BarEnvironment() = default;
