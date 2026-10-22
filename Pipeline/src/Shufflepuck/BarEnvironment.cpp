@@ -56,6 +56,7 @@ void BarEnvironment::createCharacters()
 	addCharacter("Sitting_Talking", { -6.75f, 6.25f, 32.5f }, 3.f, 0.f);
 	addCharacter("Sitting_Idle", { -3.f, 6.25f, 28.90f }, 3.f, 1.5f);
 	m_barmanIndex = addCharacter("Dance", { -47.f, 6.f, 10.f }, 6.f, -1.5f);
+	addCharacter("Idle", { -24.25f, 7.f, 29.5f }, 4.f, 0.f);
 }
 
 int BarEnvironment::addCharacter(const std::string& _animName, const XMFLOAT3& _pos, float _scale, float _yaw)

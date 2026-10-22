@@ -2,8 +2,8 @@
 #include "GameScene.h"
 #include "MeshUtils.h"
 
-static const XMFLOAT3 TABLE_VIEW_POS = { -24.f, 14.2f, 7.f };
-static const XMFLOAT3 TABLE_VIEW_LOOK = { -24.f, 14.2f, 21.f };
+static const XMFLOAT3 TABLE_VIEW_POS = { -24.f, 16.2f, 7.f };
+static const XMFLOAT3 TABLE_VIEW_LOOK = { -24.f, 10.0f, 21.f };
 
 static const XMFLOAT3 BAR_VIEW_POS = { -30.f, 14.2f, 16.f };
 static const XMFLOAT3 BAR_VIEW_LOOK = { -40.f, 12.2f, 16.f };
@@ -74,8 +74,8 @@ void GameScene::OnStart()
 
 	m_camera.place(TABLE_VIEW_POS, TABLE_VIEW_LOOK);
 
-	cpuEngine.m_skyColor = { 0, 191, 255 };
-	cpuEngine.m_groundColor = { 0, 191, 255 };
+	cpuEngine.m_skyColor = { 0, 0, 25 };
+	cpuEngine.m_groundColor = { 0, 0, 25 };
 
 	ShowCursor(FALSE);
 	m_player.reset();
@@ -165,6 +165,29 @@ void GameScene::backFromCredits()
 	m_camera.queueTo(BAR_VIEW_POS, BAR_VIEW_LOOK, CAMERA_SPEED, [this]() {
 		m_state = SceneState::BarMenu;
 	});
+}
+
+void GameScene::drawCredits()
+{
+	const char* lines[] = {
+		"Dev : Barrault Timeo et Baudoin Eliott",
+		"Made on cpuEngine",
+	};
+
+	int centerX = cpuDevice.GetWidth() / 2;
+	int y = cpuDevice.GetHeight() / 3;
+	XMFLOAT3 shadow = { 0.f, 0.f, 0.f };
+	XMFLOAT3 white = { 1.f, 1.f, 1.f };
+
+	for (const char* line : lines) {
+		cpuDevice.DrawText(&m_creditsFont, line, centerX + 2, y + 2, CPU_TEXT_CENTER, &shadow);
+		cpuDevice.DrawText(&m_creditsFont, line, centerX, y, CPU_TEXT_CENTER, &white);
+		y += m_creditsFont.cellH + 10;
+	}
+
+	y += 20;
+	cpuDevice.DrawText(&m_font, "(clic ou echap pour revenir)", centerX + 1, y + 1, CPU_TEXT_CENTER, &shadow);
+	cpuDevice.DrawText(&m_font, "(clic ou echap pour revenir)", centerX, y, CPU_TEXT_CENTER, &white);
 }
 
 void GameScene::leaveBar()

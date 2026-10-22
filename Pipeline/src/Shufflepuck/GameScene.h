@@ -55,6 +55,7 @@ private:
 	void goToTable();
 	void goToCredits();
 	void backFromCredits();
+	void drawCredits();
 	void leaveBar();
 	void newGame();
 

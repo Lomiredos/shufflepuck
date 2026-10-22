@@ -12,7 +12,7 @@ static const int NAME_ROW_Y = 96;
 static const int NAME_ROW_H = 56;
 static const int SCORE_ROW_Y = 152;
 
-static const float PANEL_YAW = -1.5708f;
+static const float PANEL_YAW = 1.f;
 static const float FRAME_PADDING = 0.1f;
 
 static void fillRect(cpu_texture* pTexture, int x, int y, int w, int h)
@@ -65,18 +65,18 @@ void Scoreboard::create(cpu_mesh* _pCube)
 	m_recordMaterial.pTexture = &m_recordTexture;
 
 	//ScorePanel
-	XMFLOAT3 scorePos = { -24.f, 11.f, 35.f };
+	XMFLOAT3 scorePos = { -31.f, 12.f, 32.f };
 	XMFLOAT3 scoreScale = { 2.f, 4.5f, 5.5f };
 	createPanel(_pCube, scorePos, scoreScale, PANEL_YAW, &m_scoreMaterial);
-	createPanel(_pCube, { scorePos.x, scorePos.y, scorePos.z + FRAME_PADDING },
-		{ scoreScale.x, scoreScale.y + FRAME_PADDING, scoreScale.z + FRAME_PADDING }, PANEL_YAW, nullptr);
+	createPanel(_pCube, { scorePos.x - FRAME_PADDING, scorePos.y, scorePos.z + FRAME_PADDING },
+		{ scoreScale.x, scoreScale.y + FRAME_PADDING , scoreScale.z + FRAME_PADDING }, PANEL_YAW, nullptr);
 
 	//RecordPanel
-	XMFLOAT3 recordPos = { -35.f, 11.f, 28.f };
-	XMFLOAT3 recordScale = { 1.f, 2.5f, 3.5f };
-	createPanel(_pCube, recordPos, recordScale, 0.f, &m_recordMaterial);
-	createPanel(_pCube, { recordPos.x - FRAME_PADDING, recordPos.y, recordPos.z },
-		{ recordScale.x + FRAME_PADDING, recordScale.y + FRAME_PADDING, recordScale.z + FRAME_PADDING }, 0.f, nullptr);
+	XMFLOAT3 recordPos = { -42.f, 14.f, 20.f };
+	XMFLOAT3 recordScale = { 1.f, 2.5f, 4.5f };
+	createPanel(_pCube, recordPos, recordScale, PANEL_YAW, &m_recordMaterial);
+	createPanel(_pCube, { recordPos.x - FRAME_PADDING, recordPos.y, recordPos.z + FRAME_PADDING },
+		{ recordScale.x , recordScale.y + FRAME_PADDING, recordScale.z + FRAME_PADDING }, PANEL_YAW, nullptr);
 
 	drawNames(m_recordTexture, "Win", "Loose", 40);
 }
